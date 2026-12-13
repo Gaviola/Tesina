@@ -107,9 +107,10 @@
 \RequirePackage{titlesec} % Customisation of section and chapter titles.
 \RequirePackage{titling} % Control over title and titlepage formatting.
 \RequirePackage[toc,page]{appendix} % Formatting for appendices.
-\RequirePackage[acronym]{glossaries} % Create glossaries and acronyms.
 \RequirePackage[calc,datesep={/}]{datetime2} % Enhanced date and time formatting.
 \RequirePackage[bookmarks,bookmarksnumbered,pdfusetitle]{hyperref} % Hyperlinks and PDF metadata.
+% glossaries va después de hyperref: cargado antes, las siglas (\gls) no quedan enlazadas a la lista de acrónimos.
+\RequirePackage[acronym]{glossaries} % Create glossaries and acronyms.
 \RequirePackage{xparse} % Advanced argument parsing for custom macros.
 \RequirePackage{typearea} % Page layout adjustments (KOMA-Script).
 \RequirePackage{eso-pic} % Adding elements to the page background.

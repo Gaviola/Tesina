@@ -3,59 +3,58 @@
 % Extensión: unas 250 palabras. Revisión del tutor del 03/11/2026: contexto y problema, objetivo, metodología muy
 % breve, resultados generales y conclusiones cortas, sin tono pesimista y sin frases en negativo al inicio de cada idea.
 % Da los resultados sin cifras, como la tesina de referencia. El abstract repite la misma estructura.
+% Reescrito tras la revisión del jurado (12/2026): autocontenido, dice qué se hizo y qué se construyó, sin
+% «cabeza» ni coma antes de «y», y con las palabras clave en la misma página.
 
-El melanoma causa cerca de la mitad de las muertes por cáncer de piel, y su pronóstico depende de que se lo detecte a
-tiempo. Sin embargo, en muchas regiones hay pocos dermatólogos, y la lectura de una imagen dermatoscópica varía según
-la formación de quien la interpreta. Cada consulta del paciente exige, además, un reporte escrito que registre lo
-observado y la conclusión a la que llega el médico. Aunque un modelo visión--lenguaje (VLM) podría realizar ambas tareas, este trabajo analiza sus límites y estudia también una arquitectura integrada de componentes especializados. Todavía no está claro, sin embargo, si los VLM pueden alcanzar un desempeño de
-clasificación comparable al de los modelos entrenados exclusivamente con imágenes, ni si los reportes que generan
-contienen el diagnóstico correcto de las lesiones analizadas.
+El melanoma causa cerca de la mitad de las muertes por cáncer de piel y su pronóstico depende de que se lo detecte a
+tiempo. En muchas regiones hay pocos dermatólogos y cada consulta exige, además, un reporte escrito. Los modelos visión--lenguaje (VLM), que procesan
+imagen y texto a la vez, podrían asistir en ambas tareas. Sin embargo, no está claro si clasifican las lesiones tan bien
+como los modelos entrenados solo con imágenes, ni si los reportes que generan contienen el diagnóstico correcto.
 
-El objetivo de este trabajo es evaluar ambas cuestiones y desarrollar un \emph{pipeline} que integre la clasificación
-y la generación de reportes. Para ello se comparan clasificadores supervisados y VLM sobre \emph{HAM10000}, un conjunto
-público de imágenes dermatoscópicas con siete categorías diagnósticas, con una partición de datos en la que las
-imágenes de una misma lesión no se reparten entre el entrenamiento y la evaluación. Cada experimento se ejecuta en una
-sola GPU, con hasta 24~GB de memoria. El \emph{pipeline} propuesto entrega al generador el diagnóstico de un
-clasificador y decide, según su concordancia con un \emph{k}-vecinos sobre la representación de un modelo dermatológico,
-si afirmarlo, presentar dos candidatos o derivar el caso a un especialista.
+En este trabajo se compararon clasificadores supervisados y VLM sobre \emph{HAM10000}, un conjunto público de imágenes
+dermatoscópicas, sin repartir las imágenes de una misma lesión entre el entrenamiento
+y la evaluación. A partir de esa comparación se construyó un \emph{pipeline} que se ejecuta en una sola GPU. En él, un
+clasificador supervisado propone el diagnóstico y una búsqueda de los \emph{k} vecinos más cercanos sobre la
+representación de DermLIP, un VLM especializado en dermatología, aporta una segunda opinión. Según coincidan o no, el
+sistema afirma el diagnóstico, presenta dos candidatos o deriva el caso a un especialista. Por último, un VLM generativo
+redacta el reporte a partir de esa decisión.
 
-Los clasificadores supervisados obtienen el mayor desempeño. Los VLM generativos concentran sus predicciones en una
-clase, y el modelo dermatológico DermLIP se acerca a los supervisados con una cabeza entrenada sobre su representación.
-En la generación, el reporte transcribe el diagnóstico recibido, de modo que su corrección sigue a la del clasificador,
-y el ruteo reúne en los casos afirmados una mayor proporción de aciertos.
+Los clasificadores supervisados obtuvieron el mejor desempeño. Usados como clasificadores, los VLM generativos
+asignaron casi todas las imágenes a una misma clase, mientras que DermLIP se acercó a los supervisados al entrenar una
+capa de clasificación sobre su representación. Como generadores, en cambio, los VLM redactaron reportes que conservan el
+diagnóstico recibido, de modo que su corrección depende de la del clasificador. El ruteo por concordancia reunió en los
+casos afirmados una proporción de aciertos mayor que la del conjunto completo.
 
-Estos resultados indican que la combinación de un clasificador, una señal de concordancia y un generador permite
-obtener reportes cuyo diagnóstico puede medirse y separar los casos con distinta tasa de acierto. Los reportes se
-evaluaron con métricas automáticas sobre imágenes dermatoscópicas, y su validez clínica requiere la evaluación por especialistas.
+En síntesis, el trabajo muestra que separar el diagnóstico de la redacción permite obtener reportes con un diagnóstico
+medible y señalar los casos dudosos. La validez clínica de esos reportes, evaluados con métricas automáticas, requiere
+todavía la evaluación por especialistas.
 
-\keywordses{lesiones de piel, dermatoscopía, modelos visión--lenguaje, clasificación diagnóstica, detección
-de melanoma, generación de reportes clínicos, incertidumbre}
+\keywordses{lesiones de piel, dermatoscopía, modelos visión--lenguaje, clasificación de imágenes, detección de melanoma,
+generación de reportes clínicos}
 
 \pdfbookmark[1]{Abstract}{abstract}
 \chapter*{Abstract}
 
-Melanoma causes about half of all skin cancer deaths, and its prognosis depends on timely detection. However, there
-are few dermatologists in many regions, and the reading of a dermoscopic image varies with the training of whoever
-interprets it. Each patient consultation also requires a written report that records the findings and the conclusion
-reached by the physician. Although a vision--language model (VLM) could perform both tasks, this work analyzes its limits and also studies an integrated architecture of specialized components. It is not yet clear, however, whether VLMs can reach a classification performance comparable to that of models
+Melanoma causes about half of all skin cancer deaths and its prognosis depends on timely detection. In many regions
+there are few dermatologists and each consultation also requires a written report. Vision--language models (VLMs), which process image and text
+together, could assist with both tasks. However, it is not clear whether they classify lesions as well as models
 trained on images alone, nor whether the reports they generate contain the correct diagnosis.
 
-The objective of this work is to evaluate both questions and to develop a pipeline that integrates classification and
-report generation. To this end, supervised classifiers and VLMs are compared on \emph{HAM10000}, a public set of
-dermoscopic images with seven diagnostic categories, using a data split in which the images of a lesion are not divided
-between training and evaluation. Each experiment runs on a single GPU with up to 24~GB of memory. The proposed pipeline
-passes the diagnosis of a classifier to the generator and decides, according to its agreement with a
-\emph{k}-nearest-neighbours vote on the representation of a dermatology model, whether to assert it, present two
-candidates or refer the case to a specialist.
+This work compared supervised classifiers and VLMs on \emph{HAM10000}, a public set of dermoscopic images, without splitting the images of a lesion between training and evaluation. Based on that
+comparison, a pipeline that runs on a single GPU was built. In it, a supervised classifier proposes the diagnosis and a
+\emph{k}-nearest-neighbours search on the representation of DermLIP, a VLM specialised in dermatology, provides a
+second opinion. Depending on whether they agree, the system asserts the diagnosis, presents two candidates or refers the
+case to a specialist. Finally, a generative VLM writes the report from that decision.
 
-Supervised classifiers obtain the highest performance. Generative VLMs concentrate their predictions on one class, and
-the dermatology model DermLIP approaches the supervised classifiers with a head trained on its representation. In
-report generation, the report transcribes the diagnosis it receives, so its correctness follows that of the classifier,
-and routing gathers a higher proportion of correct diagnoses in the asserted cases.
+Supervised classifiers obtained the highest performance. Used as classifiers, generative VLMs assigned almost every
+image to a single class, whereas DermLIP approached the supervised classifiers when a classification layer was trained
+on its representation. As generators, in contrast, the VLMs wrote reports that keep the diagnosis they receive, so
+their correctness depends on that of the classifier. Agreement-based routing gathered in the asserted cases a higher
+proportion of correct diagnoses than in the whole test set.
 
-These results indicate that combining a classifier, an agreement signal and a generator yields reports whose diagnosis
-can be measured and separates cases with different accuracy rates. The reports were evaluated with automatic metrics on
-dermoscopic images, and establishing their clinical validity requires evaluation by specialists.
+In short, the work shows that separating diagnosis from writing yields reports with a measurable diagnosis and flags
+doubtful cases. The clinical validity of these reports, evaluated with automatic metrics, still requires evaluation by
+specialists.
 
-\keywordsen{skin lesions, dermoscopy, vision--language models, diagnostic classification, melanoma
-detection, clinical report generation, uncertainty}
+\keywordsen{skin lesions, dermoscopy, vision--language models, image classification, melanoma detection, clinical
+report generation}
