@@ -9,9 +9,9 @@
 % Reemplaza la parte del ruteo de las antiguas 6.3 y 6.4.
 
 El ruteo por concordancia es, en los términos de la Sección~\ref{sec:marco_pred_selectiva}, un clasificador selectivo:
-Swin-Tiny propone el diagnóstico, y la concordancia con el \gls{knn} decide si se afirma. Leído así, sus resultados
+Swin-Tiny propone el diagnóstico y la concordancia con el \gls{knn} decide si se afirma. Leído así, sus resultados
 (Sección~\ref{sec:res_gen_concordancia}) se resumen en dos cifras. El \emph{pipeline} afirma el diagnóstico en el
-80\,\% de las imágenes de prueba, que es su cobertura, y entre ellas el clasificador se equivoca en el 8.5\,\%, que es
+80\,\% de las imágenes de prueba, que es su cobertura. Entre ellas, el clasificador se equivoca en el 8.5\,\%, que es
 su riesgo selectivo, frente al 15.3\,\% de error sobre el conjunto de prueba completo. Es decir, renunciar a afirmar una de cada
 cinco imágenes reduce a algo más de la mitad la proporción de diagnósticos afirmados erróneos. La regla de ruteo no utiliza umbrales optimizados sobre el conjunto de prueba, por lo que evita esa fuente específica de sesgo de selección. Sin embargo, el resultado debe interpretarse considerando las demás limitaciones del protocolo experimental.
 
@@ -19,32 +19,32 @@ Que la concordancia funcione depende de que los dos predictores se equivoquen en
 Sección~\ref{sec:marco_concordancia} lo planteaba como una hipótesis: un clasificador que ajusta fronteras entre las
 clases y un \gls{knn} que vota con los casos más parecidos, sobre una representación aprendida de otra manera, deberían
 tener sesgos distintos. Los resultados la respaldan solo en parte. Los predictores difieren en muchas imágenes: el
-\gls{knn} acierta 72 en que Swin-Tiny se equivoca, y Swin-Tiny acierta 171 en que el \gls{knn} se equivoca
-(Sección~\ref{sec:res_gen_rag}). Esos desacuerdos son los que el ruteo aprovecha, y por eso en el nivel diferencial el
+\gls{knn} acierta 72 en que Swin-Tiny se equivoca, mientras que Swin-Tiny acierta 171 en que el \gls{knn} se equivoca
+(Sección~\ref{sec:res_gen_rag}). Esos desacuerdos son los que el ruteo aprovecha. Por eso, en el nivel diferencial, el
 par de candidatos contiene la clase verdadera en el 84.7\,\% de los casos.
 
 Sus errores, sin embargo, coinciden mucho más de lo que coincidirían si fueran independientes. Los dos predictores se equivocan a la
-vez en 158 imágenes, y en 102 de ellas eligen la misma clase errónea. Como referencia, bajo el supuesto hipotético de independencia entre los errores de ambos predictores, las tasas observadas, de 0.153 para Swin-Tiny y de 0.219 para el \gls{knn}, darían lugar a aproximadamente 50 errores simultáneos. La cantidad observada, de 158, es considerablemente mayor, lo que evidencia una asociación entre sus patrones de error en el conjunto evaluado. Una explicación posible es que los dos predictores
+vez en 158 imágenes y, en 102 de ellas, eligen la misma clase errónea. Como referencia, bajo el supuesto hipotético de independencia entre los errores de ambos predictores, las tasas observadas, de 0.153 para Swin-Tiny y de 0.219 para el \gls{knn}, darían lugar a aproximadamente 50 errores simultáneos. La cantidad observada, de 158, es considerablemente mayor, lo que evidencia una asociación entre sus patrones de error en el conjunto evaluado. Una explicación posible es que los dos predictores
 aprenden de las mismas 6\,447 imágenes de entrenamiento: el clasificador ajusta sus fronteras con ellas y el \gls{knn}
-las usa como casos de referencia. Si una lesión de prueba se parece a lesiones de entrenamiento de otra clase, o si
+las usa como casos de referencia. Si una lesión de prueba se parece a lesiones de entrenamiento de otra clase o si
 esas lesiones están mal etiquetadas, los dos heredan la misma confusión, por distintas que sean sus representaciones.
 Otra explicación, compatible con la anterior, es que una parte de esas imágenes sea ambigua para cualquier modelo,
 como lo es la distinción entre melanoma y nevo para los especialistas. En cualquier caso, la heterogeneidad de las
 representaciones no basta para que los errores sean independientes. Otras señales de confianza, como la probabilidad de
 Swin-Tiny, que está bien calibrada cuando se entrena sin pesos por clase (Sección~\ref{sec:res_calibracion}), no
-intervienen en el ruteo, y no se evaluó si detectan una parte de esos errores.
+intervienen en el ruteo. Tampoco se evaluó si detectan una parte de esos errores.
 
 Entre los errores compartidos se encuentran confusiones de especial relevancia clínica, particularmente melanomas que ambos predictores clasifican como lesiones benignas. El \emph{pipeline} se eligió y se
 evaluó por la consistencia diagnóstica, que con la cascada coincide con la exactitud del clasificador y está dominada,
 por lo tanto, por los nevos, que son dos tercios del conjunto de prueba. En el melanoma, la prioridad clínica es la
-sensibilidad, y ahí el \emph{pipeline} queda más débil: casi uno de cada cuatro melanomas se afirma como otra clase, la
+sensibilidad. En esa métrica, el \emph{pipeline} queda más débil: casi uno de cada cuatro melanomas se afirma como otra clase, la
 mayoría como nevo (Sección~\ref{sec:res_gen_concordancia}). El ruteo mitiga parte del problema, porque cuando un
 melanoma pasa al nivel diferencial el par de candidatos casi siempre lo incluye, pero no puede mitigar los melanomas
 que los dos predictores confunden. Al mismo tiempo, el umbral fijado en validación, que lleva la detección de
 Swin-Tiny de tres a cuatro de cada cinco melanomas (Sección~\ref{sec:res_melanoma}), no se usa en el ancla. El \emph{pipeline} se evalúa principalmente mediante una métrica que no diferencia los errores según su gravedad clínica. Por ello, la configuración que obtiene mejores resultados en esa métrica no necesariamente sería la más adecuada en un contexto asistencial.
 
 Lo que sí logra el ruteo es convertir parte de los errores en una duda explícita. En el nivel diferencial, el reporte
-presenta dos candidatos en lugar de afirmar el diagnóstico equivocado del clasificador, y en la derivación no se emite
+presenta dos candidatos en lugar de afirmar el diagnóstico equivocado del clasificador. En la derivación, en cambio, no se emite
 reporte: se evitan 20 reportes incorrectos y dos contradictorios, a costa de 29 diagnósticos correctos. El valor de ese
 intercambio depende de cuánto cueste en la práctica un error frente a una consulta con el especialista, una relación
 que este trabajo no midió. El único trabajo revisado que combina un ensamble con la derivación,

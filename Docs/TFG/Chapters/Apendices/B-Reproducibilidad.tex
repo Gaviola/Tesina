@@ -3,8 +3,11 @@
 % Modelo: anexo «Código fuente del proyecto» de la tesina de referencia (un enlace y la organización del repositorio),
 % ampliado con los scripts de cada etapa y las semillas. Fuentes: Codigo/docs/USAGE.md, Codigo/CLAUDE.md.
 
-El código del trabajo y los archivos \LaTeX{} de este documento están en el repositorio
-\url{https://github.com/Gaviola/Tesina}. Este apéndice describe cómo está organizado y qué \emph{scripts} corresponden
+El código del trabajo y los archivos \LaTeX{} de este documento están en el siguiente repositorio:
+\begin{center}
+    \url{https://github.com/Gaviola/Tesina}
+\end{center}
+Este apéndice describe cómo está organizado y qué \emph{scripts} corresponden
 a cada etapa de la experimentación. La guía de uso del repositorio, \texttt{Codigo/docs/USAGE.md}, detalla la
 instalación del entorno, la descarga de los conjuntos de datos y los comandos de cada etapa.
 
@@ -25,7 +28,7 @@ El código vive en la carpeta \texttt{Codigo/}, cuyas partes principales son:
     y eligen la versión de PyTorch según la GPU disponible.
 \end{itemize}
 Los conjuntos de datos y los resultados no se incluyen en el repositorio. Los conjuntos se descargan de sus fuentes
-originales (Sección~\ref{sec:met_datasets}) a \texttt{Codigo/data/raw/}, y cada ejecución escribe sus resultados en
+originales (Sección~\ref{sec:met_datasets}) a \texttt{Codigo/data/raw/}. Cada ejecución escribe sus resultados en
 \texttt{Codigo/outputs/}.
 
 \section{Scripts de cada etapa}
@@ -41,7 +44,7 @@ ejecutan, todos en \texttt{Codigo/scripts/}.
     \small
     \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}X@{}}
         \toprule
-        \textbf{Etapa} & \textbf{Scripts} \\
+        \textbf{Etapa} & \textbf{\emph{Scripts}} \\
         \midrule
         Preparación de los datos y partición por lesión & \texttt{prepare\_data.py},
             \texttt{make\_lesion\_disjoint\_split.py} \\
@@ -75,7 +78,7 @@ ejecutan, todos en \texttt{Codigo/scripts/}.
 \label{sec:ap_semillas}
 
 La partición por lesión, los ajustes de los generadores y la generación de los reportes fijan la semilla 42. Esa es también
-la semilla de la ejecución de referencia de cada clasificador supervisado (Sección~\ref{sec:met_estadistica}), y las
+la semilla de la ejecución de referencia de cada clasificador supervisado (Sección~\ref{sec:met_estadistica}), mientras que las
 otras nueve ejecuciones (Sección~\ref{sec:met_supervisados_ensamble}) usan las semillas 43 a 51. Como la generación usa
-decodificación voraz, la semilla no cambia los reportes, y se fija solo para que el entorno sea el mismo en todas las
+decodificación voraz, la semilla no cambia los reportes. Se fija solo para que el entorno sea el mismo en todas las
 ejecuciones.

@@ -13,8 +13,8 @@
 
 El conjunto de prueba de \emph{HAM10000} mide el desempeño en condiciones parecidas a las del entrenamiento: las imágenes
 tienen el mismo origen y se capturaron y etiquetaron de la misma forma. Sin embargo, el tercer objetivo específico pide
-evaluar los modelos en escenarios en que esas condiciones cambian (Sección~\ref{sec:marco_generalizacion}), y conocer
-cuánto se puede confiar en sus salidas y cuánto cuesta ejecutarlos. Las evaluaciones de esta sección responden esas
+evaluar los modelos en escenarios en que esas condiciones cambian (Sección~\ref{sec:marco_generalizacion}), además de
+conocer cuánto se puede confiar en sus salidas y cuánto cuesta ejecutarlos. Las evaluaciones de esta sección responden esas
 preguntas y forman tres grupos. Las tres primeras estudian cómo cambia el desempeño de los clasificadores, según la
 partición de los datos, en otro conjunto de datos y con imágenes degradadas. Las dos siguientes analizan otras
 propiedades del clasificador: la confianza de sus probabilidades y la región de la imagen en que se apoya. La última
@@ -35,19 +35,19 @@ imágenes cuya lesión no aparecía ni en entrenamiento ni en validación. DermL
 
 La segunda evaluación busca saber si el desempeño se sostiene en un conjunto de datos distinto del de entrenamiento. Para
 ello, Swin-Tiny y ConvNeXt-Tiny se evalúan sin ningún ajuste sobre las 1\,616 imágenes de \emph{HIBA}
-(Sección~\ref{sec:met_datasets}), y la sensibilidad macro de cada uno se compara con la que obtiene en el conjunto de prueba de
+(Sección~\ref{sec:met_datasets}). La sensibilidad macro de cada uno se compara con la que obtiene en el conjunto de prueba de
 \emph{HAM10000}. Como \emph{HIBA} mezcla imágenes dermatoscópicas y clínicas, el resultado también se separa por
-modalidad. Parte de la diferencia, sin embargo, puede deberse al mapeo de diagnósticos, que lleva el carcinoma
-escamoso a AKIEC, y no al cambio de conjunto de datos. Esa fuente de ruido no puede separarse, y por ello se declara.
+modalidad. Parte de la diferencia, sin embargo, puede no deberse al cambio de conjunto de datos sino al mapeo de
+diagnósticos, que lleva el carcinoma escamoso a AKIEC. Esa fuente de ruido no puede separarse, por lo que se declara.
 
 \subsection{Robustez a perturbaciones de la imagen}
 \label{sec:met_robustez}
 
 La tercera evaluación analiza la sensibilidad de los clasificadores ante degradaciones sintéticas de la calidad de imagen, manteniendo las etiquetas originales. Estas perturbaciones permiten estudiar la estabilidad del desempeño, aunque no reproducen necesariamente todas las condiciones reales de adquisición. Con este
-propósito, y siguiendo el esquema de los bancos de prueba de corrupciones de imagen~\cite{hendrycks2019benchmarking},
+propósito, siguiendo el esquema de los bancos de prueba de corrupciones de imagen~\cite{hendrycks2019benchmarking},
 a las 1\,503 imágenes de prueba se les aplican cuatro perturbaciones, con cinco niveles de intensidad cada una:
 compresión JPEG (calidad de 70 a 5), ruido gaussiano (desvío de 8 a 64 sobre la escala de 0 a 255), desenfoque
-gaussiano (radio de 1 a 6 píxeles) y reducción de la resolución (de 0.75 a 0.15 del tamaño de entrada, de $224 \times 224$ píxeles, y vuelta a ese tamaño). La métrica es la caída relativa de la sensibilidad macro frente a la imagen sin perturbar
+gaussiano (radio de 1 a 6 píxeles) y reducción de la resolución (de 0.75 a 0.15 del tamaño de entrada de $224 \times 224$ píxeles y vuelta a ese tamaño). La métrica es la caída relativa de la sensibilidad macro frente a la imagen sin perturbar
 (Ecuación~\ref{eq:marco_robustez}). La Figura~\ref{fig:met_perturbaciones} muestra cómo queda una misma imagen con cada perturbación en los niveles 1, 3 y
 5, es decir, qué degradaciones se evalúan. A diferencia de la evaluación principal, esta evaluación usa una sola vista de la
 imagen, sin \gls{tta}.
@@ -65,7 +65,7 @@ imagen, sin \gls{tta}.
 La cuarta evaluación busca saber cuánto se puede confiar en las probabilidades estimadas por el modelo, utilizadas para establecer el umbral de detección de melanoma y que podrían interpretarse como indicadores de confianza diagnóstica. Para ello se miden el ECE y el Brier
 (Sección~\ref{sec:marco_eval_calib}) sin calibrar y con dos ajustes posteriores, \emph{temperature scaling} y
 \emph{vector scaling}, que se ajustan en validación y se evalúan en el conjunto de prueba. Como el modelo guarda las
-probabilidades promediadas con \gls{tta} y no sus salidas previas a la softmax, ambos ajustes se aplican sobre el
+probabilidades promediadas con \gls{tta} y no sus salidas previas a la \emph{softmax}, ambos ajustes se aplican sobre el
 logaritmo de esas probabilidades, una aproximación que se declara. Además, dado que los pesos por clase alteran la
 confianza del modelo, se comparan dos versiones de la misma configuración, entrenadas con y sin ellos.
 
@@ -73,8 +73,8 @@ confianza del modelo, se comparan dos versiones de la misma configuración, entr
 \label{sec:met_interpretabilidad}
 
 La quinta evaluación examina en qué parte de la imagen se apoya el modelo. Para ello se aplica Grad-CAM
-(Sección~\ref{sec:marco_eval_gradcam}) a Swin-Tiny, sobre la última etapa de la red y para la clase predicha, en siete imágenes de prueba, una por clase, con una sola vista, y en dos errores seleccionados entre los de activación
-más alejada del centro de la imagen. Es una inspección cualitativa, que muestra si la activación cae sobre la lesión,
+(Sección~\ref{sec:marco_eval_gradcam}) a Swin-Tiny, sobre la última etapa de la red y para la clase predicha, con una sola vista. Se analizan siete imágenes de prueba,
+una por clase, además de dos errores seleccionados entre los de activación más alejada del centro de la imagen. Es una inspección cualitativa, que muestra si la activación cae sobre la lesión,
 pero no mide el acierto ni respalda un razonamiento clínico.
 
 \subsection{Costo computacional}
@@ -83,11 +83,11 @@ pero no mide el acierto ni respalda un razonamiento clínico.
 La última evaluación estima el costo computacional de ejecutar los modelos y el \emph{pipeline}, que es parte de la
 restricción de la Sección~\ref{sec:met_tareas}. Para los clasificadores se miden los parámetros, la memoria máxima en
 la GPU, el tiempo por imagen y las imágenes procesadas por segundo. Para los generadores, en cambio, se mide la memoria máxima al generar y se toma el tiempo por reporte de las ejecuciones
-de la generación, que comparten instrucción, decodificación y límite de tokens,
+de la generación, que comparten instrucción, decodificación y límite de \emph{tokens},
 de modo que las diferencias observadas pueden atribuirse principalmente al modelo y a la longitud de las respuestas, aunque también pueden intervenir factores de ejecución. No es una medición controlada, sino una
 estimación del orden de magnitud, que permite comparar el \emph{pipeline} con el cómputo que usan los trabajos
 revisados (Tabla~\ref{tab:marco_brechas}). Sus condiciones se detallan en
 la Sección~\ref{sec:met_entorno}.
 
-Con estas evaluaciones, quedan definidos todos los experimentos del trabajo, y falta ordenarlos según la parte del
+Con estas evaluaciones, quedan definidos todos los experimentos del trabajo. Falta ordenarlos según la parte del
 problema que aborda cada uno.

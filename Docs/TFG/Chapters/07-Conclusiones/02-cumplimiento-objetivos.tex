@@ -22,7 +22,7 @@ lo que se hizo, el resultado principal y dónde se presenta.
         \midrule
         OE1. Clasificadores & Cuatro supervisados, dos \glspl{vlm} generativos y DermLIP, con un mismo protocolo y
             comparaciones estadísticas; umbral de melanoma fijado en validación
-            & Swin-Tiny, elegido por F1 macro en validación, con F1 macro de $0.719 \pm 0.030$ y sin diferencias respaldadas con ConvNeXt-Tiny ni ViT-B/16; los \glspl{vlm} sin una cabeza entrenada quedan por debajo
+            & Swin-Tiny, elegido por F1 macro en validación, con F1 macro de $0.719 \pm 0.030$ y sin diferencias respaldadas con ConvNeXt-Tiny ni ViT-B/16; los \glspl{vlm} sin una capa de clasificación entrenada quedan por debajo
             de los supervisados; el umbral detecta cuatro de cada cinco melanomas
             & \ref{cp:metodos}, \ref{cp:res_clasif} \\
         \filasep
@@ -41,5 +41,5 @@ lo que se hizo, el resultado principal y dónde se presenta.
     \end{tabularx}
 \end{table}
 
-El primer objetivo se cumplió en los términos en que se planteó. El segundo objetivo requirió modificar el enfoque inicialmente planteado. Los resultados mostraron que los \glspl{vlm} generativos evaluados no alcanzaron un desempeño adecuado para establecer de manera autónoma el diagnóstico de las lesiones (Sección~\ref{sec:res_gen_sin_anclaje}). Esta limitación motivó la incorporación de un clasificador supervisado como fuente diagnóstica, mientras que el \gls{vlm} conservó la responsabilidad de redactar el reporte. Por lo tanto, el objetivo se cumplió parcialmente respecto de su formulación original, pero dio lugar a una arquitectura integrada cuya utilidad fue evaluada experimentalmente. El tercero se cumplió sobre los clasificadores, con la evaluación en \emph{HIBA}, las perturbaciones y la calibración, y
-sobre el \emph{pipeline}, con la separación de los casos dudosos y el costo de cada componente en \emph{HAM10000}. La evaluación del \emph{pipeline} en otros conjuntos de datos y por especialistas queda como trabajo futuro (Sección~\ref{sec:concl_futuro}).
+El primer objetivo se cumplió en los términos en que se planteó. El segundo objetivo requirió modificar el enfoque inicialmente planteado. Los resultados mostraron que los \glspl{vlm} generativos evaluados no alcanzaron un desempeño adecuado para establecer de manera autónoma el diagnóstico de las lesiones (Sección~\ref{sec:res_gen_sin_anclaje}). Esta limitación motivó la incorporación de un clasificador supervisado como fuente diagnóstica, mientras que el \gls{vlm} conservó la responsabilidad de redactar el reporte. Por lo tanto, el objetivo se cumplió parcialmente respecto de su formulación original, pero dio lugar a una arquitectura integrada cuya utilidad fue evaluada experimentalmente. El tercero se cumplió sobre los clasificadores, con la evaluación en \emph{HIBA}, las perturbaciones y la calibración.
+También se cumplió sobre el \emph{pipeline}, con la separación de los casos dudosos y el costo de cada componente en \emph{HAM10000}. La evaluación del \emph{pipeline} en otros conjuntos de datos y por especialistas queda como trabajo futuro (Sección~\ref{sec:concl_futuro}).

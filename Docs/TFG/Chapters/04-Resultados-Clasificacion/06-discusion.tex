@@ -8,14 +8,14 @@
 \label{sec:res_clasif_discusion}
 
 Con respecto a la primera pregunta de investigación (Sección~\ref{sec:intro_objetivos}), en el conjunto de prueba de
-\emph{HAM10000} ningún \gls{vlm} sin una cabeza entrenada sobre ese conjunto alcanza a los clasificadores supervisados.
-Los \glspl{vlm} generativos sin especialización en dermatología quedan cerca de 1/7 en sensibilidad macro y concentran sus predicciones en una clase, un comportamiento que el desbalance no parece explicar y que se repite en el control con \emph{SkinCAP}. DermLIP sin ajuste queda entre ambas familias, y con
-una cabeza entrenada se acerca a los supervisados. 
+\emph{HAM10000} ningún \gls{vlm} sin una capa de clasificación entrenada sobre ese conjunto alcanza a los clasificadores supervisados.
+Los \glspl{vlm} generativos sin especialización en dermatología quedan cerca de 1/7 en sensibilidad macro y concentran sus predicciones en una clase, un comportamiento que el desbalance no parece explicar y que se repite en el control con \emph{SkinCAP}. DermLIP sin ajuste queda entre ambas familias y, con
+una capa de clasificación entrenada, se acerca a los supervisados. 
 
-En los supervisados, no se encontraron diferencias respaldadas entre Swin-Tiny, ConvNeXt-Tiny y ViT-B/16, y la sensibilidad de las clases
+En los supervisados, no se encontraron diferencias respaldadas entre Swin-Tiny, ConvNeXt-Tiny y ViT-B/16. Además, la sensibilidad de las clases
 minoritarias y del melanoma varía en más de una décima entre ejecuciones. El umbral fijado en validación lleva la
-detección de melanoma de tres a cuatro de cada cinco casos, y la partición por imagen sobreestima la sensibilidad
+detección de melanoma de tres a cuatro de cada cinco casos. Por su parte, la partición por imagen sobreestima la sensibilidad
 macro en unas 0.07. Fuera de \emph{HAM10000}, Swin-Tiny pasa de 0.716 a 0.424 de sensibilidad macro en \emph{HIBA}. En \emph{HAM10000}, el clasificador entrenado sin pesos por clase presenta valores favorables de calibración global según las métricas utilizadas. Este resultado no garantiza que la calibración se mantenga en todas las categorías ni en conjuntos externos. Swin-Tiny queda,
-entonces, como el clasificador del \emph{pipeline}, y el Capítulo~\ref{cp:res_gen} evalúa si, con su diagnóstico, el
+entonces, como el clasificador del \emph{pipeline}. El Capítulo~\ref{cp:res_gen} evalúa si, con su diagnóstico, el
 reporte generado afirma la clase correcta. El Capítulo~\ref{cp:discusion} interpreta estos hallazgos junto con los de
 la generación.

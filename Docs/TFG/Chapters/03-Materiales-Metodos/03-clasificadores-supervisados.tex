@@ -15,63 +15,63 @@
 % de selección se definen en 3.7 y acá solo se nombran.
 
 Los clasificadores supervisados abordan la clasificación (T1) y la detección de melanoma (T2) con modelos entrenados
-solo con imágenes, y son la línea base (\emph{baseline}; Sección~\ref{sec:marco_swin}) con la que se mide si un \gls{vlm}
+solo con imágenes y son la línea base (\emph{baseline}; Sección~\ref{sec:marco_swin}) con la que se mide si un \gls{vlm}
 clasifica igual de bien.
 
 \subsection{Modelos seleccionados}
 \label{sec:met_supervisados_arquitecturas}
 
-Las dos familias de arquitecturas de visión, las convolucionales y las basadas en transformers, parten de supuestos distintos sobre la imagen (Sección~\ref{sec:marco_vision}). A su vez, los trabajos de
+Las dos familias de arquitecturas de visión, las convolucionales y las basadas en \emph{transformers}, parten de supuestos distintos sobre la imagen (Sección~\ref{sec:marco_vision}). A su vez, los trabajos de
 clasificación dermatológica revisados evalúan casi solo redes convolucionales y no comparan las dos familias con un
-protocolo común (Sección~\ref{sec:estado_arte_diagnostico}). El trabajo compara las dos familias con el mismo procedimiento, y de cada una toma dos de los modelos
-presentados en el Capítulo~\ref{cp:marco}: DenseNet121 y ConvNeXt-Tiny entre las convolucionales, y ViT-B/16 y
-Swin-Tiny entre las basadas en transformers. Las variantes Tiny, con cerca de 28 millones de parámetros, tienen un tercio de los de ViT-B/16. La Tabla~\ref{tab:met_modelos_sup} resume, para cada modelo, su familia, sus pesos
-iniciales, la cabeza que recibe, su cantidad de parámetros y el tamaño de lote.
+protocolo común (Sección~\ref{sec:estado_arte_diagnostico}). El trabajo compara las dos familias con el mismo procedimiento. De cada una toma dos de los modelos
+presentados en el Capítulo~\ref{cp:marco}: DenseNet121 y ConvNeXt-Tiny entre las convolucionales; ViT-B/16 y
+Swin-Tiny entre las basadas en \emph{transformers}. Las variantes Tiny, con cerca de 28 millones de parámetros, tienen un tercio de los de ViT-B/16. La Tabla~\ref{tab:met_modelos_sup} resume, para cada modelo, su familia, sus pesos
+iniciales, la capa de clasificación que recibe, su cantidad de parámetros y el tamaño de lote.
 
 
 
 \begin{table}[H]
     \centering
-    \caption{Los cuatro clasificadores: familia, preentrenamiento, cabeza, parámetros con cabeza de siete clases y tamaño de lote.}
+    \caption{Los cuatro clasificadores: familia, preentrenamiento, capa de clasificación, parámetros con capa de clasificación de siete clases y tamaño de lote.}
     \label{tab:met_modelos_sup}
     \small
     \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedleft\arraybackslash}p{1.85cm}>{\raggedleft\arraybackslash}p{0.8cm}@{}}
         \toprule
-        \textbf{Modelo} & \textbf{Familia} & \textbf{Pesos iniciales} & \textbf{Cabeza} & \textbf{Parámetros} & \textbf{Lote} \\
+        \textbf{Modelo} & \textbf{Familia} & \textbf{Pesos iniciales} & \textbf{Capa de clasificación} & \textbf{Parámetros} & \textbf{Lote} \\
         \midrule
         DenseNet121 & Red convolucional, bloques densos & \emph{ImageNet}-1K & \emph{Dropout} 0.3 y lineal de 7 salidas & 6\,961\,031 & 32 \\
         \filasep
         ConvNeXt-Tiny & Red convolucional moderna & \emph{ImageNet}-1K & \emph{Dropout} 0.3 y lineal de 7 salidas & 27\,825\,511 & 32 \\
         \filasep
-        ViT-B/16 & Transformer visual, parches de $16 \times 16$ & \emph{ImageNet}-1K & \emph{Dropout} 0.3 y lineal de 7 salidas & 85\,804\,039 & 16 \\
+        ViT-B/16 & \emph{Transformer} visual, parches de $16 \times 16$ & \emph{ImageNet}-1K & \emph{Dropout} 0.3 y lineal de 7 salidas & 85\,804\,039 & 16 \\
         \filasep
-        Swin-Tiny & Transformer jerárquico, con ventanas & \emph{ImageNet}-1K & \emph{Dropout} 0.3 y lineal de 7 salidas & 27\,524\,737 & 16 \\
+        Swin-Tiny & \emph{Transformer} jerárquico, con ventanas & \emph{ImageNet}-1K & \emph{Dropout} 0.3 y lineal de 7 salidas & 27\,524\,737 & 16 \\
         \bottomrule
     \end{tabularx}
 \end{table}
 
-Los cuatro modelos se usan de la misma manera, y siguen el recorrido que se muestra en la
+Los cuatro modelos se usan de la misma manera y siguen el recorrido que se muestra en la
 Figura~\ref{fig:met_clasificador}. La entrada es una imagen de $224 \times 224$ píxeles. La imagen pasa primero por la
-red preentrenada en \emph{ImageNet}-1K, que extrae sus características, y después por una cabeza nueva, que reemplaza a
+red preentrenada en \emph{ImageNet}-1K, que extrae sus características. Después pasa por una capa de clasificación nueva, que reemplaza a
 la última capa original y está formada por un \emph{dropout} de 0.3 y una capa lineal de siete salidas. Durante el
-entrenamiento, la red queda congelada en una primera etapa y se ajusta completa en la segunda, mientras que la cabeza se
-entrena en las dos (Sección~\ref{sec:met_supervisados_receta}). La función softmax convierte esas siete salidas en una
-probabilidad por clase, de la que se obtienen las dos respuestas del clasificador: la clase de mayor probabilidad, para
-T1, y la probabilidad de melanoma, que se compara con un umbral para T2.
+entrenamiento, la red queda congelada en una primera etapa y se ajusta completa en la segunda, mientras que la capa de
+clasificación se entrena en las dos (Sección~\ref{sec:met_supervisados_receta}). La función \emph{softmax} convierte esas siete salidas en una
+probabilidad por clase, de la que se obtienen las dos respuestas del clasificador: la clase de mayor probabilidad para
+T1 y la probabilidad de melanoma, que se compara con un umbral, para T2.
 
 \input{Figures/Capitulos/03-Materiales-Metodos/clasificador}
 
 \subsection{Configuración del entrenamiento}
 \label{sec:met_supervisados_receta}
 
-La configuración del entrenamiento es común a los cuatro modelos y empieza por la entrada que reciben. Las imágenes de \emph{HAM10000} se reducen una sola vez a $224 \times 224$
-píxeles, sin conservar su proporción, y todos los modelos de este capítulo parten de esa versión. Los clasificadores,
+La configuración del entrenamiento es común a los cuatro modelos y empieza por la entrada que reciben. Las imágenes de \emph{HAM10000}, de $600 \times 450$ píxeles, se reducen una sola
+vez a $224 \times 224$ píxeles, sin conservar su proporción. Todos los modelos de este capítulo parten de esa versión. Los clasificadores,
 además, las reciben normalizadas con la media y el desvío de \emph{ImageNet}. Como el entrenamiento cuenta con 6\,447
 imágenes (Sección~\ref{sec:met_particiones}), el riesgo principal es el sobreajuste
-(Sección~\ref{sec:marco_regularizacion}). Para reducirlo se aplican aumentos de datos que cambian la imagen sin
+(Sección~\ref{sec:marco_regularizacion}). Para reducirlo se aplican aumentos de datos que modifican la imagen sin
 cambiar su clase, ya que una misma lesión puede fotografiarse con otro encuadre, otra orientación u otra iluminación.
 En concreto, se toma un recorte aleatorio de entre el 70\,\% y el 100\,\% del área, se voltea la imagen horizontalmente
-con probabilidad 0.5, se aplican dos transformaciones de RandAugment~\cite{cubuk2020randaugment} con una magnitud $M$ que se elige por búsqueda de hiperparámetros (Sección~\ref{sec:met_supervisados_ensamble}), y se borra un rectángulo al azar con probabilidad 0.25~\cite{zhong2020random}.
+con probabilidad 0.5, se aplican dos transformaciones de RandAugment~\cite{cubuk2020randaugment} con una magnitud $M$ que se elige por búsqueda de hiperparámetros (Sección~\ref{sec:met_supervisados_ensamble}) y se borra un rectángulo al azar con probabilidad 0.25~\cite{zhong2020random}.
 
 En validación y en el conjunto de prueba, en cambio, no se aplican aumentos. La imagen se redimensiona a $256 \times 256$ y se recorta el
 centro de $224 \times 224$. Las probabilidades finales de ambas particiones se obtienen con \gls{tta}
@@ -80,15 +80,15 @@ validación de cada época usa una sola vista.
 
 Con las entradas fijadas, cada modelo se adapta a \emph{HAM10000} en dos etapas, que corresponden a las dos opciones
 de la Sección~\ref{sec:marco_transferencia}: primero la extracción de características y después el ajuste fino. En la
-primera etapa, con el resto de la red congelado, se entrena solo la cabeza nueva durante una época, de modo que el
-ajuste fino no parta de una cabeza inicializada al azar. En la segunda se descongela toda la red, y cada capa recibe
+primera etapa, con el resto de la red congelada, se entrena solo la capa de clasificación nueva durante una época, de modo que el
+ajuste fino no parta de una capa de clasificación inicializada al azar. En la segunda se descongela toda la red y cada capa recibe
 0.85 veces la tasa de aprendizaje de la capa siguiente (Ecuación~\ref{eq:marco_llrd}). Esta etapa dura hasta 39
 épocas, con tres de calentamiento lineal y decaimiento coseno de la tasa~\cite{goyal2017accurate,loshchilov2017sgdr}.
 
 Los demás elementos del entrenamiento son comunes a los cuatro modelos. El optimizador es
-AdamW~\cite{loshchilov2019decoupled}, y la función de pérdida es la entropía cruzada con suavizado de etiquetas de
+AdamW~\cite{loshchilov2019decoupled} y la función de pérdida es la entropía cruzada con suavizado de etiquetas de
 0.1~\cite{szegedy2016rethinking,muller2019does}. Finalmente, la detención temprana corta el entrenamiento si el F1
-ponderado de validación no mejora en cinco épocas, y se conserva la mejor época; la
+ponderado de validación no mejora en cinco épocas y conserva la mejor época; la
 Sección~\ref{sec:met_seleccion} justifica ese criterio. La Tabla~\ref{tab:met_receta} reúne estos valores.
 
 \begin{table}[H]
@@ -102,7 +102,7 @@ Sección~\ref{sec:met_seleccion} justifica ese criterio. La Tabla~\ref{tab:met_r
         \midrule
         Optimizador & AdamW \\
         \filasep
-        Épocas & Hasta 40: una de cabeza y hasta 39 de red completa \\
+        Épocas & Hasta 40: una solo con la capa de clasificación y hasta 39 con la red completa \\
         \filasep
         Decaimiento de la tasa por capa & 0.85 \\
         \filasep
@@ -126,9 +126,9 @@ Sección~\ref{sec:met_seleccion} justifica ese criterio. La Tabla~\ref{tab:met_r
 
 Además de los valores comunes, tres hiperparámetros se eligen por búsqueda: la tasa de aprendizaje, el decaimiento de
 pesos y la magnitud de RandAugment (Tabla~\ref{tab:met_barrido}). Las cinco tasas de aprendizaje se combinan con los tres valores de decaimiento, lo que da un total de 15 combinaciones
-posibles, y cada magnitud de RandAugment se asigna a cinco de ellas. Cada combinación se entrena con y sin pesos
+posibles. Cada magnitud de RandAugment se asigna a cinco de ellas. Cada combinación se entrena con y sin pesos
 por clase en la función de pérdida (Sección~\ref{sec:marco_desbalance}), lo que suma 30 configuraciones por modelo,
-con una ejecución cada una. Esta búsqueda de hiperparámetros se hizo sobre Swin-Tiny y ConvNeXt-Tiny, y en ambos ganó una configuración sin pesos
+con una ejecución cada una. Esta búsqueda de hiperparámetros se hizo sobre Swin-Tiny y ConvNeXt-Tiny. En ambos ganó una configuración sin pesos
 por clase, con el criterio de la Sección~\ref{sec:met_seleccion}, el mayor F1 macro en validación. DenseNet121 y ViT-B/16, en cambio, usan la
 configuración ganadora del modelo de su misma familia: la de ConvNeXt-Tiny en el caso de DenseNet121 y la de Swin-Tiny
 en el de ViT-B/16. Así los cuatro se comparan con el mismo procedimiento, aunque si DenseNet121 o ViT-B/16 rinden
@@ -136,7 +136,7 @@ menos, puede deberse a que la configuración heredada no es la mejor para ellos.
 
 \begin{table}[H]
     \centering
-    \caption{Hiperparámetros explorados en la búsqueda y valores elegidos. DenseNet121 usa los de ConvNeXt-Tiny, y ViT-B/16, los de Swin-Tiny.}
+    \caption{Hiperparámetros explorados en la búsqueda y valores elegidos. DenseNet121 usa los de ConvNeXt-Tiny, mientras que ViT-B/16 usa los de Swin-Tiny.}
     \label{tab:met_barrido}
     \small
     \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{2.2cm}@{}}
@@ -158,7 +158,7 @@ Una vez elegida la configuración, cada modelo se entrena diez veces, con distin
 métricas de las clases minoritarias dependen de pocas imágenes y una sola ejecución no muestra cuánto varía el
 resultado.
 
-Los pesos por clase no son la única forma de abordar el desbalance (Sección~\ref{sec:marco_desbalance}), y por eso se
+Los pesos por clase no son la única forma de abordar el desbalance (Sección~\ref{sec:marco_desbalance}). Por eso se
 comparan aparte cuatro funciones de pérdida sobre Swin-Tiny, ConvNeXt-Tiny y DenseNet121:
 \begin{itemize}
     \item \textbf{Entropía cruzada sin pesos}, la de la configuración común.
@@ -167,12 +167,12 @@ comparan aparte cuatro funciones de pérdida sobre Swin-Tiny, ConvNeXt-Tiny y De
     \item \textbf{\emph{Balanced softmax}}~\cite{ren2020balanced}, sin pesos.
 \end{itemize}
 Para que la función de pérdida sea lo único que cambia, esta comparación fija el resto de los hiperparámetros
-(decaimiento de pesos 0.05, $M = 9$ y una tasa de $10^{-4}$, o de $7.91 \times 10^{-5}$ en DenseNet121) y entrena
+(decaimiento de pesos 0.05, $M = 9$ y una tasa de $10^{-4}$, que en DenseNet121 es de $7.91 \times 10^{-5}$) y entrena
 cada combinación una sola vez.
 
 Por último, los dos modelos de la búsqueda, Swin-Tiny y ConvNeXt-Tiny, también se combinan por voto suave
 (\emph{soft voting}; Sección~\ref{sec:marco_senales_confianza}), que promedia sus probabilidades. Solo se combinan esos
-dos porque son los que eligió la validación, y elegir otra combinación exigiría consultar el conjunto de prueba. Para la detección
+dos porque son los que eligió la validación: elegir otra combinación exigiría consultar el conjunto de prueba. Para la detección
 de melanoma, el puntaje es la probabilidad de melanoma de cada modelo o del ensamble, con el umbral que fija la
 Sección~\ref{sec:met_seleccion}.
 

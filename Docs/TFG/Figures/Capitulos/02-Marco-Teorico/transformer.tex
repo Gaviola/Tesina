@@ -13,8 +13,8 @@
             grupo/.style={font=\small\itshape, text=figtrazo, rotate=90}]
 
         % Codificador (izquierda).
-        \node[texto] (ein) at (0, -1) {tokens de entrada};
-        \node[emb] (eemb) at (0, 7) {embedding};
+        \node[texto] (ein) at (0, -1) {\emph{tokens} de entrada};
+        \node[emb] (eemb) at (0, 7) {\emph{embedding}};
         \node[suma] (esum) at (0, 16) {$+$};
         \node[texto] (epos) at (-34, 16) {codificación\\de posición};
         \node[capa] (eatt) at (0, 31) {atención multicabezal};
@@ -38,8 +38,8 @@
         \node[grupo, anchor=south] at (egrupo.west) {codificador, $N$ bloques};
 
         % Decodificador (derecha).
-        \node[texto] (din) at (60, -1) {tokens ya generados};
-        \node[emb] (demb) at (60, 7) {embedding};
+        \node[texto] (din) at (60, -1) {\emph{tokens} ya generados};
+        \node[emb] (demb) at (60, 7) {\emph{embedding}};
         \node[suma] (dsum) at (60, 16) {$+$};
         \node[texto] (dpos) at (94, 16) {codificación\\de posición};
         \node[capa] (datt) at (60, 31) {atención multicabezal\\enmascarada};
@@ -71,13 +71,13 @@
         \draw[figflecha] (en2.north) -- (0, 71) -| (31, 53) -- (dcross.west);
 
         % Salida.
-        \node[capa, minimum height=6mm] (dlin) at (60, 99) {capa lineal y softmax};
+        \node[capa, minimum height=6mm] (dlin) at (60, 99) {capa lineal y \emph{softmax}};
         \node[figsalida, minimum width=38mm, minimum height=6mm, font=\footnotesize, inner sep=2pt, inner xsep=4pt] (dout)
-            at (60, 109) {probabilidades del token siguiente};
+            at (60, 109) {probabilidades del \emph{token} siguiente};
         \draw[figflecha] (dn3) -- (dlin);
         \draw[figflecha] (dlin) -- (dout);
 
     \end{tikzpicture}
-    \caption{Arquitectura codificador–decodificador del transformer. Adaptada de \textcite{vaswani2017attention}.}
+    \caption{Arquitectura codificador–decodificador del \emph{transformer}. Adaptada de \textcite{vaswani2017attention}.}
     \label{fig:marco_transformer}
 \end{figure}

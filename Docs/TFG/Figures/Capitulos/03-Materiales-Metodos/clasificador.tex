@@ -10,8 +10,8 @@
         \node[figentrada, text width=15mm] (img) at (9, 0) {imagen\\{\footnotesize $224 \times 224$}};
         \node[figtarea, text width=32mm] (red) at (42, 0)
             {red preentrenada\\{\footnotesize DenseNet121, ConvNeXt-Tiny, ViT-B/16 o Swin-Tiny}};
-        \node[figtarea, text width=21mm] (cab) at (79, 0) {cabeza nueva\\{\footnotesize \emph{dropout} y lineal de 7 salidas}};
-        \node[fignodo, text width=17mm, fill=figrelleno] (sm) at (105, 0) {softmax\\{\footnotesize $p_c$ por clase}};
+        \node[figtarea, text width=24mm] (cab) at (79, 0) {nueva capa de\\clasificación\\{\footnotesize \emph{dropout} y lineal de 7 salidas}};
+        \node[fignodo, text width=17mm, fill=figrelleno] (sm) at (105, 0) {\emph{softmax}\\{\footnotesize $p_c$ por clase}};
         \node[figsalida, text width=21mm] (t1) at (135, 9) {T1: clase de mayor $p_c$};
         \node[figsalida, text width=21mm] (t2) at (135, -9) {T2: $p_{\text{MEL}}$ frente a un umbral};
 
@@ -28,7 +28,7 @@
         \node[figetiqueta, anchor=south] at ([yshift=2mm]red.north) {pesos de \emph{ImageNet}-1K};
 
     \end{tikzpicture}
-    \caption{Uso de los clasificadores supervisados: la red preentrenada recibe una cabeza nueva, y la probabilidad por
-    clase resuelve T1 y T2.}
+    \caption{Uso de los clasificadores supervisados: la red preentrenada recibe una nueva capa de clasificación y la
+    probabilidad por clase resuelve T1 y T2.}
     \label{fig:met_clasificador}
 \end{figure}

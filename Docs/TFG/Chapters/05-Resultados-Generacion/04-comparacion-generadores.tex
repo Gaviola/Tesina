@@ -11,10 +11,10 @@
 \section{Comparación de generadores, variantes de ajuste y costo computacional}
 \label{sec:res_gen_comparacion}
 
-Las secciones anteriores siguieron sobre todo a Mini-VLM, la configuración principal, y mencionaron a los otros
+Las secciones anteriores siguieron sobre todo a Mini-VLM, la configuración principal, mencionando a los otros
 generadores donde se comportan distinto. Esta sección reúne tres análisis. El primero compara los tres generadores en
 una misma escala. El segundo es un experimento complementario, que evalúa una variante del ajuste de Mini-VLM. El
-tercero detalla la memoria y los tiempos del \emph{pipeline} completo, y sus restricciones de hardware.
+tercero detalla la memoria y los tiempos del \emph{pipeline} completo junto con sus restricciones de hardware.
 
 \subsection{Comparación entre los generadores}
 \label{sec:res_gen_entre_generadores}
@@ -22,23 +22,23 @@ tercero detalla la memoria y los tiempos del \emph{pipeline} completo, y sus res
 La comparación usa la cascada con Swin-Tiny sobre las 1\,503 imágenes de prueba, con la misma plantilla y
 decodificación para los tres generadores.
 La Figura~\ref{fig:res_gen_resumen} reúne lo que separa a los generadores en tres paneles, con una barra por
-generador: la consistencia diagnóstica y la cobertura de entidades clínicas, con una marca vertical en el valor que
-obtienen con el \emph{oracle}, y el tiempo por reporte.
+generador: la consistencia diagnóstica, la cobertura de entidades clínicas y el tiempo por reporte. En los dos
+primeros, una marca vertical indica el valor que obtienen con el \emph{oracle}.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{Figures/Capitulos/05-Resultados-Generacion/resumen-generadores.pdf}
     \caption{Consistencia diagnóstica, cobertura de entidades clínicas y tiempo por reporte de los tres generadores
-    en la cascada con Swin-Tiny. La marca vertical es el valor con el oracle.}
+    en la cascada con Swin-Tiny. La marca vertical es el valor con el \emph{oracle}.}
     \label{fig:res_gen_resumen}
 \end{figure}
 
 En consistencia, Mini-VLM y SkinVL obtienen los valores más altos y el \emph{bootstrap} pareado no muestra diferencia entre ellos, ni con Swin-Tiny ni con el \emph{oracle}, porque los dos transcriben el diagnóstico. LLaVA-Med obtiene el más bajo, 0.745, frente a 0.849 de Mini-VLM y 0.846 de SkinVL. Según la misma prueba, Mini-VLM lo supera por una décima
-con Swin-Tiny, 0.104 [0.087, 0.122], y la diferencia crece con el \emph{oracle}, porque en ese caso todas las fallas
+con Swin-Tiny, 0.104 [0.087, 0.122]; la diferencia crece con el \emph{oracle}, porque en ese caso todas las fallas
 son del generador. Es decir, LLaVA-Med es el generador que menos transcribe el diagnóstico recibido, aunque SkinVL tiene casi el mismo tamaño.
 
-La cobertura de entidades, en cambio, separa a SkinVL de los otros dos, con el valor más bajo: 0.379, frente a 0.796 de Mini-VLM y 0.758 de LLaVA-Med. Sus reportes tienen una
-mediana de 17 palabras, frente a 62 de Mini-VLM y 86 de LLaVA-Med, y cubren cerca de la mitad de las entidades clínicas que los de esos dos modelos.
+La cobertura de entidades, en cambio, separa a SkinVL de los otros dos, con el valor más bajo: 0.379, frente a 0.796 de Mini-VLM y 0.758 de LLaVA-Med. Sus reportes, con una
+mediana de 17 palabras frente a 62 de Mini-VLM y 86 de LLaVA-Med, cubren cerca de la mitad de las entidades clínicas que los de esos dos modelos.
 Además, con Swin-Tiny escribe solo 59 reportes distintos para las 1\,503 imágenes, de modo que su texto depende del
 diagnóstico y casi nada de la imagen. En las condiciones evaluadas, SkinVL no mejora la consistencia diagnóstica respecto de los otros generadores y produce reportes más breves, con menor cobertura de entidades clínicas. Sin embargo, estas diferencias no pueden atribuirse exclusivamente a su especialización dermatológica. Mini-VLM, en cambio, iguala la consistencia de SkinVL y cubre tantas entidades clínicas como LLaVA-Med, de modo que es
 el único de los tres que reúne las dos condiciones. Una mayor cobertura indica que el texto nombra más entidades, no
@@ -62,7 +62,7 @@ y sin anclaje, la variante de control tiene reportes solo para una parte del con
         \textbf{Fuente del diagnóstico} & \textbf{Imágenes} & \textbf{Control}~$\uparrow$ & \textbf{Principal}~$\uparrow$
             & \textbf{Diferencia} \\
         \midrule
-        Oracle & 1\,503 & 0.967 & \textbf{0.999} & $\mathbf{-0.033}$ [$-0.042$, $-0.023$] \\
+        \emph{Oracle} & 1\,503 & 0.967 & \textbf{0.999} & $\mathbf{-0.033}$ [$-0.042$, $-0.023$] \\
         Swin-Tiny & 963 & 0.843 & \textbf{0.850} & $-0.007$ [$-0.021$, $+0.006$] \\
         Sin anclaje & 372 & \textbf{0.196} & 0.185 & $+0.011$ [$-0.043$, $+0.065$] \\
         Nivel diferencial & 248 & \textbf{0.863} & 0.831 & $+0.032$ [$-0.008$, $+0.077$] \\
@@ -72,15 +72,15 @@ y sin anclaje, la variante de control tiene reportes solo para una parte del con
 
 La única diferencia cuyo intervalo excluye el cero es la del \emph{oracle}, en la que la variante de control queda por
 debajo. En las comparaciones realizadas no se obtuvo evidencia estadística suficiente para afirmar que la variante con ajuste del modelo de lenguaje mejore la consistencia diagnóstica en la cascada con Swin-Tiny, en el nivel diferencial ni en la generación sin anclaje. Esta conclusión debe interpretarse dentro de las condiciones y el número de entrenamientos evaluados. Lo que sí cambia es el formato: la variante de control aprende la estructura de
-\emph{SkinCoT} y abre bloques de razonamiento en uno de cada cuatro reportes de \emph{HAM10000}. Con el oracle,
-esa estructura le cuesta tres centésimas de consistencia, porque en parte de los reportes el límite de 384 tokens llega
+\emph{SkinCoT} y abre bloques de razonamiento en uno de cada cuatro reportes de \emph{HAM10000}. Con el \emph{oracle},
+esa estructura le cuesta tres centésimas de consistencia, porque en parte de los reportes el límite de 384 \emph{tokens} llega
 antes de que el diagnóstico salga del razonamiento.
 
 En \emph{SkinCoT}, el mismo efecto es mayor. La variante de control abre un bloque de razonamiento en casi dos de cada
-tres reportes, y uno de cada seis queda vacío al quitarlo. Sobre los 349 pares en que ambos generadores escriben un
+tres reportes; uno de cada seis queda vacío al quitarlo. Sobre los 349 pares en que ambos generadores escriben un
 reporte, además, el parecido con la referencia cambia poco y en sentidos opuestos según la métrica: la variante de
-control supera a la principal en BLEU-4, CIDEr y BERTScore, este último por 0.781 frente a 0.770, y queda por debajo en ROUGE-L y METEOR,
-mientras que las dos quedan por debajo de LLaVA-Med en las cinco. Por lo tanto, ajustar el modelo de lenguaje acerca el
+control supera a la principal en BLEU-4, CIDEr y BERTScore, este último por 0.781 frente a 0.770. En cambio, queda por debajo en ROUGE-L y METEOR.
+Las dos quedan por debajo de LLaVA-Med en las cinco. Por lo tanto, ajustar el modelo de lenguaje acerca el
 formato al de \emph{SkinCoT} sin mejorar la fidelidad ni, de manera consistente, el parecido con la referencia, a
 costa de reportes vacíos.
 
@@ -94,12 +94,12 @@ segunda etapa de ajuste, los segundos por reporte y las horas que lleva generar 
 
 Un reporte de Mini-VLM en la A30 tarda más de mil veces lo que una clasificación de Swin-Tiny en la RTX 4070. Aunque
 las dos mediciones se hicieron en GPU distintas, la diferencia es de tres órdenes de magnitud, de modo que el costo del
-pipeline lo fija el generador. El \gls{knn} tampoco cambia esa cuenta, porque requiere una pasada del
-codificador de DermLIP, un ViT-B/16 como el de la Tabla~\ref{tab:res_costo_clasificadores}, y una búsqueda entre 6\,447 embeddings. En los generadores evaluados, el tiempo por reporte parece estar fuertemente asociado a la longitud del texto producido: SkinVL, del mismo tamaño que LLaVA-Med, es el más rápido porque escribe una oración, y Mini-VLM tarda menos que LLaVA-Med con reportes más breves. No obstante, las diferencias entre modelos y configuraciones impiden aislar completamente la contribución de ese factor respecto del tamaño de cada arquitectura.
+\emph{pipeline} lo fija el generador. El \gls{knn} tampoco cambia esa cuenta, porque requiere una pasada del
+codificador de DermLIP, un ViT-B/16 como el de la Tabla~\ref{tab:res_costo_clasificadores}, más una búsqueda entre 6\,447 \emph{embeddings}. En los generadores evaluados, el tiempo por reporte parece estar fuertemente asociado a la longitud del texto producido: SkinVL, del mismo tamaño que LLaVA-Med, es el más rápido porque escribe una oración, mientras que Mini-VLM tarda menos que LLaVA-Med con reportes más breves. No obstante, las diferencias entre modelos y configuraciones impiden aislar completamente la contribución de ese factor respecto del tamaño de cada arquitectura.
 
 \begin{table}[H]
     \centering
-    \caption{Costo de los generadores, medido en la A30. Memoria: máximo ocupado por los tensores al cargar el modelo y al generar 20 reportes de la cascada; tiempos con un límite de 384 tokens.}
+    \caption{Costo de los generadores, medido en la A30. Memoria: máximo ocupado por los tensores al cargar el modelo y al generar 20 reportes de la cascada; tiempos con un límite de 384 \emph{tokens}.}
     \label{tab:res_costo_generadores}
     \small
     \setlength{\tabcolsep}{3pt}
@@ -121,12 +121,12 @@ codificador de DermLIP, un ViT-B/16 como el de la Tabla~\ref{tab:res_costo_clasi
 
 La memoria, en cambio, sí depende del tamaño. Mini-VLM ocupa como máximo 8.6~GB durante la generación, por debajo de
 los 12~GB de una GPU de consumo como la RTX 4070, mientras que LLaVA-Med y SkinVL superan esa cifra ya al cargar los
-pesos. La generación agrega poco a la carga, porque cada reporte se escribe de a uno y con un límite de 384 tokens. El ajuste de Mini-VLM tomó algo más de nueve horas en la A30, y el de LLaVA-Med, algo menos de siete.
+pesos. La generación agrega poco a la carga, porque cada reporte se escribe de a uno y con un límite de 384 \emph{tokens}. El ajuste de Mini-VLM tomó algo más de nueve horas en la A30 y el de LLaVA-Med, algo menos de siete.
 
 La generación de Mini-VLM se comprobó, además, en la RTX 4070 de 12~GB, con 20 reportes de la cascada y versiones más
 recientes de PyTorch y \texttt{transformers}: ocupó como máximo 8.3~GB, con una mediana de 5.3 segundos por reporte, frente
 a 10.8 segundos en la A30 para esos mismos reportes. Por lo tanto, el \emph{pipeline} con Mini-VLM cumple la restricción de
-cómputo de la Sección~\ref{sec:met_tareas}: se ajusta en una sola GPU de 24~GB, y su generación se ejecuta en una GPU de
+cómputo de la Sección~\ref{sec:met_tareas}: se ajusta en una sola GPU de 24~GB y su generación se ejecuta en una GPU de
 consumo de 12~GB.
 
 Con la fidelidad, la descripción y el costo de cada generador caracterizados, queda ubicar estos resultados frente a

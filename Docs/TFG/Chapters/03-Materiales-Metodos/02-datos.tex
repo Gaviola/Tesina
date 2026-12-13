@@ -10,9 +10,9 @@
 \section{Conjuntos de datos}
 \label{sec:met_datasets}
 
-El trabajo usa cuatro conjuntos de datos de dermatología, que se diferencian por la modalidad de sus imágenes, es
-decir, la técnica con que se capturan, como la dermatoscopía o la fotografía clínica, y por el tipo de anotación que
-acompaña a cada una. \emph{HAM10000} reúne imágenes dermatoscópicas con un diagnóstico
+El trabajo usa cuatro conjuntos de datos de dermatología, que se diferencian por el tipo de anotación que acompaña a
+cada imagen y por la modalidad de sus imágenes, es decir, la técnica con que se capturan, como la dermatoscopía o la
+fotografía clínica. \emph{HAM10000} reúne imágenes dermatoscópicas con un diagnóstico
 confirmado y sin texto. \emph{SkinCaRe} y \emph{MM-Skin}, en cambio, asocian cada imagen a un texto clínico escrito
 por dermatólogos, por un modelo de lenguaje o tomado de libros de dermatología. \emph{HIBA}, por último, aporta imágenes dermatoscópicas y clínicas de un hospital argentino. La
 Tabla~\ref{tab:met_conjuntos} resume, para cada uno, la modalidad, la cantidad de imágenes, el uso en el trabajo y el
@@ -22,7 +22,8 @@ A partir de estas diferencias, cada conjunto cumple un papel distinto en la expe
 o para evaluar. \emph{HAM10000} es el único etiquetado con las siete categorías de la tarea, de modo que con él se entrenan
 los clasificadores, se eligen sus configuraciones en validación y se evalúan en el conjunto de prueba todos los modelos de
 clasificación y el \emph{pipeline}. Por esa razón es el conjunto central del trabajo. Su desbalance entre clases y las varias imágenes que tiene por lesión, que se analizan a continuación, justifican cómo se parte y con qué métricas se evalúa. \emph{SkinCaRe}, en cambio, se usa
-para entrenar a los generadores de reportes, y \emph{MM-Skin}, para evaluarlos contra un texto de referencia.
+para entrenar a los generadores de reportes, mientras que \emph{MM-Skin} se usa para evaluarlos contra un texto de
+referencia.
 \emph{HIBA} se usa solo como evaluación externa, para comprobar si los clasificadores mantienen su desempeño en otro
 conjunto de datos.
 
@@ -74,8 +75,8 @@ las clases, cuántas imágenes tiene cada lesión y con qué respaldo se asignó
 En primer lugar, la distribución de las clases es muy desigual, como se observa en la Figura~\ref{fig:met_ham_dist}. \gls{nv} reúne dos tercios de las
 imágenes, mientras que \gls{df} y \gls{vasc} no llegan al 1.5\,\% cada una. Un clasificador que respondiera siempre NV
 acertaría dos de cada tres imágenes sin reconocer ninguna otra clase, de modo que la exactitud global no sirve para
-distinguir entre modelos. Por esta razón, el trabajo propone trabajar con métricas que buscan dar a todas las clases el mismo peso, y de esta
-forma evitar que la clase mayoritaria domine la evaluación (Sección~\ref{sec:met_protocolo}).
+distinguir entre modelos. Por esta razón, el trabajo propone utilizar métricas que buscan dar a todas las clases el mismo peso, de modo que la
+clase mayoritaria no domine la evaluación (Sección~\ref{sec:met_protocolo}).
 
 \begin{figure}[H]
     \centering
@@ -85,10 +86,10 @@ forma evitar que la clase mayoritaria domine la evaluación (Sección~\ref{sec:m
 \end{figure}
 
 La segunda propiedad de \emph{HAM10000} es la cantidad de imágenes por lesión, que afecta a la partición. Una misma
-lesión puede tener hasta seis imágenes, y las 1\,956 lesiones con más de una imagen reúnen el 45\,\% del conjunto, como
+lesión puede tener hasta seis imágenes. Las 1\,956 lesiones con más de una imagen reúnen el 45\,\% del conjunto, como
 muestra la Figura~\ref{fig:met_ham_lesiones}. Una situación a evitar es que
 imágenes de una misma lesión caigan en entrenamiento y en el conjunto de prueba, ya que el modelo puede reconocer la lesión en lugar
-de generalizar a lesiones nuevas, y el conjunto de prueba deja de medir lo que dice medir. Por eso la partición de los datos tiene que agrupar las imágenes de cada lesión.
+de generalizar a lesiones nuevas. En ese caso, el conjunto de prueba deja de medir lo que dice medir. Por eso la partición de los datos tiene que agrupar las imágenes de cada lesión.
 
 \begin{figure}[H]
     \centering
@@ -98,7 +99,7 @@ de generalizar a lesiones nuevas, y el conjunto de prueba deja de medir lo que d
 \end{figure}
 
 La tercera propiedad es el respaldo de las etiquetas, que no es el mismo en todas las clases. La histopatología
-confirma algo más de la mitad de las imágenes, y todas las de MEL, BCC y AKIEC. En cambio, casi dos tercios de las NV
+confirma algo más de la mitad de las imágenes, entre ellas todas las de MEL, BCC y AKIEC. En cambio, casi dos tercios de las NV
 se confirmaron por seguimiento clínico o por consenso de los autores. La referencia es, por lo tanto, más sólida en
 las clases malignas y premalignas que en las benignas. Como ilustración, la Figura~\ref{fig:met_ham_ejemplos} muestra
 una imagen de cada clase.
@@ -120,7 +121,7 @@ decisiones. La forma habitual de partir un conjunto es asignar cada imagen al az
 proporción de las clases. Con ese procedimiento, una partición frecuente destina el 70\,\% de las imágenes a
 entrenamiento, el 15\,\% a validación y el 15\,\% a prueba. La partición original de \emph{HAM10000} sigue ese reparto. Sin embargo, como la asignación se hace imagen por imagen, dos
 imágenes de una misma lesión pueden quedar en particiones distintas. En la partición original, 36 de cada 100
-imágenes de prueba tienen otra imagen de su misma lesión en entrenamiento, y entre los melanomas la proporción es de
+imágenes de prueba tienen otra imagen de su misma lesión en entrenamiento, mientras que entre los melanomas la proporción es de
 63 de cada 100.
 
 Esta coincidencia es una fuga de información entre particiones (\emph{data leakage};
@@ -130,7 +131,7 @@ clases por igual. En NV alcanza al 27\,\% de las imágenes de prueba, mientras q
 dos clases malignas, que son las que más importan, son las más afectadas.
 
 Para eliminar la fuga, la partición nueva conserva completo el conjunto de prueba original, de modo que los \glspl{vlm} y el \emph{pipeline}, que no dependen de la partición, se evalúan sobre las mismas 1\,503 imágenes de prueba. Del entrenamiento y la validación
-originales se descartan las 776 imágenes cuya lesión aparece en el conjunto de prueba, y las restantes se reparten con \texttt{StratifiedGroupKFold} de scikit-learn\footnote{\url{https://scikit-learn.org}}, con la lesión como grupo y el diagnóstico como estrato.
+originales se descartan las 776 imágenes cuya lesión aparece en el conjunto de prueba. Las restantes se reparten con \texttt{StratifiedGroupKFold} de scikit-learn\footnote{\url{https://scikit-learn.org}}, con la lesión como grupo y el diagnóstico como estrato.
 Con este procedimiento se obtienen 6\,447 imágenes de entrenamiento y 1\,289 de validación, sin lesiones compartidas entre particiones
 (Tabla~\ref{tab:met_tamanos}). El costo es que el conjunto de entrenamiento de los modelos tiene un 8\,\% menos de imágenes que el de la partición
 original (6\,447 frente a 7\,010). Además, en el conjunto de validación, con el que se elige la configuración de cada
@@ -165,16 +166,17 @@ división o se usa completo como conjunto de prueba.
 
 En cuanto a la generación de texto, \emph{SkinCaRe} reúne los pares imagen--texto con que se entrenan los generadores
 de reportes (Sección~\ref{sec:met_generacion}). Está formado por dos subconjuntos con textos de distinto tipo:
-\emph{SkinCAP}, con descripciones escritas por dermatólogos, y \emph{SkinCoT}, con razonamientos diagnósticos.
+\emph{SkinCAP} contiene descripciones escritas por dermatólogos, mientras que \emph{SkinCoT} contiene razonamientos
+diagnósticos.
 \emph{SkinCAP} tiene 4\,000 imágenes clínicas tomadas de
 \emph{Fitzpatrick 17k} y de \emph{DDI}~\cite{groh2021neural,daneshjou2022disparities}, con descripciones que
 escribieron cuatro dermatólogos en chino y que luego se tradujeron al inglés y se revisaron~\cite{shen2025skincare}.
 De ellas se excluyen 439 que llevan la marca de descarte que \emph{SKINCON} daba a sus anotadores
-para las imágenes de mala calidad~\cite{daneshjou2022skincon}, y las 3\,561 restantes se reparten por imagen con las
+para las imágenes de mala calidad~\cite{daneshjou2022skincon}. Las 3\,561 restantes se reparten por imagen con las
 mismas proporciones de 70, 15 y 15\,\%.
 
 Por su parte, \emph{SkinCoT} aporta 3\,041 imágenes clínicas del atlas DermNet con un razonamiento diagnóstico escrito para cada
-una~\cite{shen2025skincare}. El texto lo produce un modelo de lenguaje que recibe la etiqueta verdadera, y
+una~\cite{shen2025skincare}. El texto lo produce un modelo de lenguaje que recibe la etiqueta verdadera. Luego,
 dermatólogos lo revisan y descartan los de menor puntaje. Como se escribió conociendo el diagnóstico, el razonamiento
 muestra cómo se justifica una etiqueta conocida y no cómo se llega a ella desde la imagen, una limitación que pesa al
 leer los resultados de generación. Además, el formato intercala bloques \texttt{\textless{}think\textgreater{}} entre
@@ -196,7 +198,7 @@ forma; la traducción es propia.
 
 A diferencia de \emph{SkinCaRe}, que se usa para entrenar, \emph{MM-Skin} es el conjunto con que se evalúa la
 generación contra un texto de referencia. Sus textos son descripciones de quince libros de texto de dermatología,
-asociadas a imágenes clínicas, dermatoscópicas y patológicas~\cite{zeng2025mmskin}, y las métricas con referencia se
+asociadas a imágenes clínicas, dermatoscópicas y patológicas~\cite{zeng2025mmskin}. Las métricas con referencia se
 calculan sobre su partición de prueba (Sección~\ref{sec:met_eval_generacion}). Ninguno de los generadores ajustados en
 este trabajo vio \emph{MM-Skin}.
 SkinVL, en cambio, sí se ajustó con él y por ello no se evalúa sobre este conjunto. Se usa su variante ajustada solo
@@ -205,7 +207,7 @@ de \emph{HIBA}~\cite{zeng2025mmskin}.
 
 Por otra parte, \emph{HIBA} reúne 1\,616 imágenes de 623 pacientes de un hospital de Buenos Aires, con licencia CC
 BY~\cite{riccilara2023dataset}. Se usa completo como evaluación externa, de modo que ningún modelo se entrena con él (Sección~\ref{sec:marco_generalizacion}). Además, cuatro de cada cinco imágenes son
-dermatoscópicas y el resto clínicas, y el melanoma tiene más peso que en \emph{HAM10000} (16\,\% frente a 11\,\%).
+dermatoscópicas y el resto clínicas. El melanoma, por su parte, tiene más peso que en \emph{HAM10000} (16\,\% frente a 11\,\%).
 Para usarlo con los clasificadores, sus diagnósticos se llevan a las siete categorías de \emph{HAM10000}. En ese
 mapeo, el carcinoma escamoso pasa a AKIEC, una aproximación que agrega ruido y que se retoma en la
 Sección~\ref{sec:met_complementarios}.
@@ -213,7 +215,7 @@ Sección~\ref{sec:met_complementarios}.
 
 
 Las características de estos conjuntos orientan la elección de los modelos que se presentan a continuación. Con unas
-6\,400 imágenes etiquetadas para siete clases, entrenar un clasificador desde cero resulta poco adecuado, y por eso los
+6\,400 imágenes etiquetadas para siete clases, entrenar un clasificador desde cero resulta poco adecuado. Por eso, los
 clasificadores supervisados parten de pesos preentrenados. Por la misma razón, la clasificación con \glspl{vlm} incluye
 a DermLIP, que llega preentrenado sobre imágenes de dermatología. Por otra parte, como los textos clínicos disponibles
 no usan las siete categorías de \emph{HAM10000}, los generadores aprenden a redactar con \emph{SkinCaRe} y reciben el
