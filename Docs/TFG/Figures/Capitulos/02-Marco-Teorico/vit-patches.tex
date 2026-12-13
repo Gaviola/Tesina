@@ -19,7 +19,7 @@
 
         % Operación de proyección.
         \node[figtarea, text width=28mm] (proj) at (22, 0)
-            {Proyectar cada parche\\a un token};
+            {Proyectar cada parche\\a un \emph{token}};
 
         % Token de clase y tokens de los parches, con su embedding de posición.
         \node[fignodo, minimum width=7mm, minimum height=6mm, inner sep=1pt, fill=figrelleno]
@@ -34,13 +34,13 @@
         }
         \node[font=\small, text=figtrazo] at (95, 6) {$\cdots$};
         \node[font=\small, text=figtrazo, align=center] at (72, -18)
-            {Secuencia de tokens con\\embedding de posición por parche};
+            {Secuencia de \emph{tokens} con\\\emph{embedding} de posición por parche};
 
         % Flechas.
         \draw[figflecha] (0, 0) -- (proj.west);
         \draw[figflecha] (proj.east) -- (43, 0) |- (t0.west);
 
     \end{tikzpicture}
-    \caption{Del parche al token en el Vision Transformer, con el token de clase ([CLS]) al inicio.}
+    \caption{Del parche al \emph{token} en el Vision Transformer, con el \emph{token} de clase ([CLS]) al inicio.}
     \label{fig:marco_vit_patches}
 \end{figure}

@@ -1,28 +1,28 @@
 \section{Fundamentos del aprendizaje profundo}
 \label{sec:marco_fundamentos}
 
-Los clasificadores de imágenes analizados en este trabajo se basan en el aprendizaje automático
+Los clasificadores de imágenes analizados en este trabajo se basan en el \textbf{aprendizaje automático}
 (\emph{machine learning}), un enfoque en el que el modelo aprende a realizar una tarea a partir de ejemplos, en
 lugar de seguir reglas definidas explícitamente por un programador. Para ello, el modelo cuenta con parámetros
 ajustables, cuyos valores se fijan durante un proceso de entrenamiento a partir de los datos disponibles. De esta
 manera, el modelo aprende patrones que le permiten predecir también sobre imágenes nuevas, que no formaron parte
 de los datos de entrenamiento~\cite{goodfellow2016deep}. En el \textbf{aprendizaje supervisado} (\emph{supervised learning}), cada
 ejemplo es un par formado por una entrada y la salida esperada, llamada etiqueta. En la clasificación de
-lesiones de piel, por ejemplo, la entrada es la imagen de una lesión y la etiqueta, su diagnóstico, y el modelo
+lesiones de piel, por ejemplo, la entrada es la imagen de una lesión y la etiqueta, su diagnóstico. A partir de esos pares, el modelo
 aprende a predecir el diagnóstico de imágenes nuevas.
 
 Una diferencia importante entre los enfoques tradicionales y el aprendizaje profundo es la forma en que se obtienen las representaciones de los datos. Durante
 décadas, esas representaciones, formadas por un conjunto de características, las diseñaba un especialista: medidas de
-color o de textura para una imagen, o recuentos de palabras para un texto. El modelo solo aprendía a decidir a
-partir de ellas. El aprendizaje profundo (\emph{deep learning}) permite aprender representaciones a partir de los datos de entrada, reduciendo la necesidad de definir manualmente las características utilizadas. Para ello encadena muchas transformaciones simples, de modo que
+color o de textura para una imagen y recuentos de palabras para un texto. El modelo solo aprendía a decidir a
+partir de ellas. El \textbf{aprendizaje profundo} (\emph{deep learning}, DL) permite aprender representaciones a partir de los datos de entrada, reduciendo la necesidad de definir manualmente las características utilizadas. Para ello encadena muchas transformaciones simples, de modo que
 las primeras capturan rasgos elementales y las últimas, conceptos más abstractos. En una imagen, por ejemplo, se
 pasa de bordes a contornos y de contornos a partes de objetos. Este enfoque se impuso a partir de la década de
 2010 en el reconocimiento de imágenes y de voz y en el procesamiento del lenguaje, cuando hubo suficientes datos
 y capacidad de cómputo para entrenar esos modelos~\cite{goodfellow2016deep}. Los modelos que realizan esta
-cadena de transformaciones son las redes neuronales.
+cadena de transformaciones son las redes neuronales (\emph{neural networks}).
 
 Las redes neuronales son la base de todos los modelos que se estudian en este trabajo, tanto de los
-clasificadores de imágenes como de los que generan texto, y los conceptos de esta sección reaparecen al describir
+clasificadores de imágenes como de los que generan texto. Por eso, los conceptos de esta sección reaparecen al describir
 cómo se entrenan y cómo se comparan. La sección presenta primero cómo una red aprende a clasificar a partir de
 ejemplos etiquetados (Sección~\ref{sec:marco_redes}). Luego explica por qué lo aprendido puede no trasladarse a
 imágenes nuevas y qué técnicas lo mitigan (Sección~\ref{sec:marco_regularizacion}). Por último, describe cómo se
@@ -31,31 +31,34 @@ reutiliza un modelo ya entrenado cuando los ejemplos de la tarea son pocos (Secc
 \subsection{Redes neuronales y aprendizaje supervisado}
 \label{sec:marco_redes}
 
-Una \textbf{red neuronal} artificial (\emph{artificial neural network}), el modelo en que se basa el
+Una \textbf{red neuronal artificial} (\emph{artificial neural network}), el modelo en que se basa el
 aprendizaje profundo, está formada por unidades de cálculo simples, las neuronas, organizadas en capas. Cada neurona calcula una suma ponderada de sus entradas, le
 suma un valor constante llamado sesgo (\emph{bias}) y aplica al resultado una función no lineal, la función de
-activación. Una capa reúne varias neuronas que reciben la misma entrada, y en un perceptrón multicapa
+activación. Una capa reúne varias neuronas que reciben la misma entrada. En un perceptrón multicapa
 (\emph{multilayer perceptron}, Figura~\ref{fig:marco_perceptron}) las capas se apilan, de modo que la salida de cada una es la entrada de la
-siguiente. La capa $l$ transforma el vector $\mathbf{h}^{(l-1)}$ que recibe en
+siguiente. Cada capa multiplica el vector que recibe por una matriz de pesos, le suma un vector de sesgos y aplica
+la función de activación a cada elemento del resultado, según la Ecuación~\ref{eq:marco_capa}.
 \begin{equation}
-    \mathbf{h}^{(l)} = \phi\!\left(W^{(l)} \mathbf{h}^{(l-1)} + \mathbf{b}^{(l)}\right),
+    \mathbf{h}^{(l)} = \phi\!\left(W^{(l)} \mathbf{h}^{(l-1)} + \mathbf{b}^{(l)}\right).
     \label{eq:marco_capa}
 \end{equation}
-donde $W^{(l)}$ es la matriz de pesos, $\mathbf{b}^{(l)}$ el vector de sesgos y $\phi$ la función de activación,
-aplicada a cada elemento. La activación permite que la red represente relaciones no lineales, porque sin ella
+En ella, $\mathbf{h}^{(l-1)}$ es el vector que recibe la capa $l$, $\mathbf{h}^{(l)}$ el que produce, $W^{(l)}$
+la matriz de pesos, $\mathbf{b}^{(l)}$ el vector de sesgos y $\phi$ la función de activación. La activación permite que la red represente relaciones no lineales, porque sin ella
 la red entera se reduciría a una sola transformación lineal. Los pesos y los sesgos de todas las capas son los
-parámetros de la red, que se agrupan en $\theta$, y una red con muchas capas se llama
+parámetros de la red, que se agrupan en $\theta$. Una red con muchas capas se llama
 profunda~\cite{goodfellow2016deep}.
 
 \input{Figures/Capitulos/02-Marco-Teorico/perceptron}
 
 Para usar una red como clasificador, su salida tiene que asignar cada entrada a una clase de un conjunto
 finito. En el diagnóstico de lesiones de piel, las clases son los tipos de lesión, como el melanoma o el nevo, la
-lesión benigna que se conoce comúnmente como lunar, y el modelo recibe la imagen y debe indicar a cuál
+lesión benigna que se conoce comúnmente como lunar. El modelo recibe la imagen y debe indicar a cuál
 pertenece. Para un problema de $C$ clases, la última capa tiene entonces $C$ salidas, que
 forman un vector de puntajes llamados \emph{logits}, $\mathbf{z}$. Estos puntajes pueden tomar cualquier valor
-real, positivo o negativo, y por eso no se pueden leer como probabilidades. Para convertirlos se les aplica la
-función \emph{softmax}, que produce valores entre cero y uno que suman uno,
+real, positivo o negativo, por lo que no se pueden leer como probabilidades. La función \emph{softmax} los
+convierte en probabilidades: según la Ecuación~\ref{eq:marco_softmax}, la probabilidad $p_c$ de la clase $c$ es
+la exponencial de su \emph{logit} $z_c$ dividida por la suma de las exponenciales de todos los \emph{logits}, de
+modo que cada valor queda entre cero y uno y todos suman uno.
 \begin{equation}
     p_c = \frac{\exp(z_c)}{\sum_{j=1}^{C} \exp(z_j)}, \qquad c = 1, \dots, C.
     \label{eq:marco_softmax}
@@ -63,27 +66,28 @@ función \emph{softmax}, que produce valores entre cero y uno que suman uno,
 La clase predicha corresponde a la de mayor probabilidad estimada. Aunque este valor suele utilizarse como indicador de confianza, su interpretación requiere considerar la calibración del modelo
 (Sección~\ref{sec:marco_senales_confianza}).
 
-Para que esas probabilidades sean útiles, los parámetros de la red tienen que ajustarse a los datos, y para eso
+Para que esas probabilidades sean útiles, los parámetros de la red tienen que ajustarse a los datos. Con ese fin,
 hace falta medir cuánto se equivoca la red en cada ejemplo. Esa medida es la función de pérdida (\emph{loss
 function}), $\mathcal{L}$. En clasificación, la pérdida habitual es la entropía cruzada (\emph{cross-entropy}),
-que compara la distribución que predice el modelo, $\mathbf{p}$, con la de la etiqueta, $\mathbf{q}$. Como la
-etiqueta pone toda la probabilidad en la clase correcta $y$, $q_c$ vale uno para esa clase y cero para las
-demás, y la suma se reduce a un solo término,
+que compara la distribución que predice el modelo, $p$, con la de la etiqueta, $q$, sumando sobre las clases el
+producto de $q_c$ por el logaritmo de $p_c$, con signo negativo. Como la etiqueta pone toda la probabilidad en
+la clase correcta $y$, $q_c$ vale uno para esa clase y cero para las demás. Por eso, la suma se reduce al
+logaritmo negativo de la probabilidad de la clase correcta, como muestra la Ecuación~\ref{eq:marco_entropia}.
 \begin{equation}
     \mathcal{L} = -\sum_{c=1}^{C} q_c \log p_c = -\log p_y.
     \label{eq:marco_entropia}
 \end{equation}
 Por cómo está definida, la pérdida vale cero cuando el modelo asigna toda la probabilidad a la clase correcta y
 crece sin límite a medida que esa probabilidad se acerca a cero. Así, un error cometido con mucha confianza pesa
-más que uno cometido con duda, y minimizar la pérdida equivale a maximizar la probabilidad que el modelo asigna a
+más que uno cometido con duda. Además, minimizar la pérdida equivale a maximizar la probabilidad que el modelo asigna a
 las respuestas correctas~\cite{goodfellow2016deep}.
 
 Entrenar la red consiste entonces en buscar los parámetros $\theta$ que minimizan la pérdida promedio sobre los
 ejemplos de entrenamiento. El método básico es el descenso del gradiente (\emph{gradient descent}). El gradiente
-de la pérdida respecto de los parámetros indica en qué dirección crece la pérdida, y en cada paso los parámetros
+de la pérdida respecto de los parámetros indica en qué dirección crece la pérdida. Por eso, en cada paso los parámetros
 se desplazan una pequeña distancia en la dirección opuesta. Esa distancia la fija la tasa de aprendizaje
 (\emph{learning rate}), $\eta$. Cada paso estima el gradiente sobre un lote (\emph{batch}) de ejemplos y no
-sobre el conjunto completo, y una época es una pasada por todos los lotes~\cite{goodfellow2016deep}. El gradiente
+sobre el conjunto completo. Una época es una pasada por todos los lotes~\cite{goodfellow2016deep}. El gradiente
 de todos los parámetros se obtiene con la retropropagación (\emph{backpropagation}), que recorre la red desde la
 pérdida hacia la entrada aplicando la regla de la cadena (Figura~\ref{fig:marco_perceptron})~\cite{rumelhart1986learning}.
 
@@ -92,10 +96,10 @@ cada parámetro a partir de promedios del gradiente y de su cuadrado acumulados 
 entrenamiento~\cite{kingma2015adam}. Esos promedios ocupan memoria adicional por cada parámetro que se entrena,
 un costo que limita la adaptación de los modelos grandes (Sección~\ref{sec:marco_llm_lora}). La tasa de
 aprendizaje, además, no suele mantenerse fija. Es habitual que crezca de forma lineal durante las primeras
-épocas, un calentamiento (\emph{warmup}) que evita pasos grandes mientras la red todavía cambia
-rápido~\cite{goyal2017accurate}, y que después disminuya hasta cerca de cero siguiendo medio ciclo de
-coseno~\cite{loshchilov2017sgdr}. Una vez entrenada, la red predice la salida para una entrada nueva con los
-parámetros fijos, y esa etapa se llama inferencia.
+épocas y que después disminuya hasta cerca de cero siguiendo medio ciclo de
+coseno~\cite{loshchilov2017sgdr}. El crecimiento inicial, un calentamiento (\emph{warmup}), evita pasos grandes
+mientras la red todavía cambia rápido~\cite{goyal2017accurate}. Una vez entrenada, la red predice la salida para
+una entrada nueva con los parámetros fijos, en una etapa que se llama inferencia.
 
 \subsection{Generalización y desafíos del aprendizaje}
 \label{sec:marco_regularizacion}
@@ -108,7 +112,7 @@ distinguen a las clases. En ese caso, la pérdida de entrenamiento sigue bajando
 nuevos aumenta, un fenómeno llamado \textbf{sobreajuste} (\emph{overfitting})~\cite{goodfellow2016deep}. La
 generalización supone, además, que los casos nuevos se parecen a los de entrenamiento. Cuando cambian las
 condiciones en que se obtienen los datos, por ejemplo el equipo, el centro o la población, se produce un cambio
-de distribución (\emph{distribution shift}), y el desempeño puede caer aunque el modelo no esté sobreajustado
+de distribución (\emph{distribution shift}). En ese caso, el desempeño puede caer aunque el modelo no esté sobreajustado
 (Sección~\ref{sec:marco_generalizacion}).
 
 Para detectar el sobreajuste, el error se estima con datos que no se utilizaron durante el ajuste del modelo. Con
@@ -122,7 +126,7 @@ estimación~\cite{goodfellow2016deep}.
 
 Una situación a evitar es que, al dividir los datos, las imágenes de un mismo paciente o de una misma lesión queden repartidas entre el
 entrenamiento y el conjunto de prueba. En ese caso, el modelo puede acertar las imágenes de prueba por haber visto otras casi
-iguales durante el entrenamiento, y no porque generalice correctamente. Esta fuga de información entre particiones
+iguales durante el entrenamiento y no porque generalice correctamente. Esta fuga de información entre particiones
 (\emph{data leakage}) hace que la estimación sea más favorable que el desempeño real del modelo.
 
 Además de detectar el sobreajuste, es posible reducirlo. La \textbf{regularización} (\emph{regularization})
@@ -138,7 +142,7 @@ siguientes:
     gradiente de esa penalización se divide, como el resto del gradiente, por la magnitud de los gradientes
     recientes de cada parámetro, de modo que los parámetros con gradientes grandes reciben menos
     regularización que la prevista. AdamW evita este efecto: en lugar de sumar la penalización a la pérdida,
-    resta en cada paso una fracción fija de cada parámetro, fuera del reescalado de Adam, y así todos los pesos
+    resta en cada paso una fracción fija de cada parámetro, fuera del reescalado de Adam. Así, todos los pesos
     decaen en la misma proporción~\cite{loshchilov2019decoupled}.
     \item \textbf{Detención temprana} (\emph{early stopping}). Evalúa el modelo en validación al final de cada
     época y conserva los parámetros de la época con mejor desempeño, en lugar de los de la
@@ -151,7 +155,7 @@ siguientes:
     entrenamiento, una transformación aleatoria que conserva su clase, como una rotación, un recorte o un
     cambio de brillo, de modo que la red ve más variedad que la que contiene el conjunto de entrenamiento.
     El recorte aleatorio reescalado al tamaño original se conoce como \emph{random resized crop}. RandAugment es un método de aumento que sortea, para cada imagen, $N$ transformaciones de una lista fija y
-    las aplica con una misma intensidad $M$~\cite{cubuk2020randaugment}, y el borrado aleatorio (\emph{random
+    las aplica con una misma intensidad $M$~\cite{cubuk2020randaugment}. El borrado aleatorio (\emph{random
     erasing}) cubre un rectángulo elegido al azar para simular oclusiones~\cite{zhong2020random}. Cuando el
     color es uno de los rasgos que distinguen a las clases, como en dermatoscopía~\cite{kittler2016standardization},
     una transformación de color intensa puede borrar la información que las define~\cite{shorten2019survey}.
@@ -161,11 +165,11 @@ siguientes:
 \end{itemize}
 
 Aun sin sobreajuste, la pérdida promedio puede ocultar errores en las clases que más interesan. El
-entrenamiento minimiza la pérdida sobre todos los ejemplos, y ese promedio no distingue a qué clase pertenece
+entrenamiento minimiza la pérdida sobre todos los ejemplos. Ese promedio no distingue a qué clase pertenece
 cada uno. Cuando unas clases tienen muchos más ejemplos que otras, hay \textbf{desbalance de clases}
 (\emph{class imbalance})\label{sec:marco_desbalance}. Es lo habitual en dermatoscopía, donde los nevos, que son
 benignos, superan varias veces a los melanomas (Sección~\ref{sec:met_ham}).
-En ese caso, los ejemplos de las clases más frecuentes dominan la suma de la pérdida, y el modelo puede reducirla
+En ese caso, los ejemplos de las clases más frecuentes dominan la suma de la pérdida. Así, el modelo puede reducirla
 acertando sobre todo en ellas aunque se equivoque en las raras. El efecto crece con el grado de
 desbalance~\cite{buda2018systematic}. Las correcciones más usadas modifican la entropía cruzada de la
 Ecuación~\ref{eq:marco_entropia} para que las clases con pocos ejemplos pesen más. Si $n$ es la cantidad total
@@ -176,14 +180,14 @@ comunes son:
     inversamente proporcional a la frecuencia de su clase, $w_y = n/(C\,n_y)$, de modo que todas las clases
     aportan en total el mismo peso;
     \item la \textbf{pérdida focal} (\emph{focal loss}), $-(1-p_y)^{\gamma}\log p_y$, que agrega un factor que se
-    acerca a cero en los ejemplos que el modelo ya clasifica con confianza, con $p_y$ cerca de uno, y concentra
-    así el entrenamiento en los difíciles. El parámetro $\gamma \ge 0$ regula esa atenuación, y con $\gamma = 0$
+    acerca a cero en los ejemplos que el modelo ya clasifica con confianza, con $p_y$ cerca de uno. Así
+    concentra el entrenamiento en los difíciles. El parámetro $\gamma \ge 0$ regula esa atenuación. Con $\gamma = 0$
     se recupera la entropía cruzada~\cite{lin2017focal};
-    \item el \textbf{\emph{balanced softmax}}, que multiplica en la softmax de la Ecuación~\ref{eq:marco_softmax}
-    la exponencial de cada logit por la cantidad de ejemplos de su clase,
+    \item el \textbf{\emph{balanced softmax}}, que multiplica en la \emph{softmax} de la Ecuación~\ref{eq:marco_softmax}
+    la exponencial de cada \emph{logit} por la cantidad de ejemplos de su clase,
     $p_c = n_c \exp(z_c) / \sum_{j} n_j \exp(z_j)$. Durante el entrenamiento, las clases frecuentes reciben así
-    una ventaja que el modelo no necesita aprender en sus logits, y al predecir se usa la softmax
-    común~\cite{ren2020balanced}.
+    una ventaja que el modelo no necesita aprender en sus \emph{logits}. Al predecir, en cambio, se usa la
+    \emph{softmax} común~\cite{ren2020balanced}.
 \end{enumerate}
 Una alternativa es entrenar sin corrección y ajustar la regla de decisión, por ejemplo eligiendo en validación
 un umbral de probabilidad para una clase poco frecuente~\cite{buda2018systematic}. Ninguna de estas estrategias
@@ -204,44 +208,45 @@ naturales etiquetadas~\cite{russakovsky2015imagenet}. Las primeras capas de una 
 generales, parecidos a detectores de bordes y de color, que se reutilizan bien en otras tareas, mientras que las
 últimas aprenden rasgos específicos de la tarea de origen~\cite{yosinski2014transferable}. En imágenes médicas el
 beneficio puede ser menor que el esperado, por la distancia entre esas imágenes y las
-naturales~\cite{raghu2019transfusion}, y esa distancia motiva los modelos preentrenados sobre imágenes del propio
+naturales~\cite{raghu2019transfusion}. Esa distancia motiva los modelos preentrenados sobre imágenes del propio
 dominio, como DermLIP (Sección~\ref{sec:marco_vlm_clip}).
 
 Para reutilizar un modelo preentrenado en una clasificación nueva, la red se divide en dos partes. El
-\emph{backbone}, formado por casi todas las capas, convierte la imagen en un vector de características, y la
-cabeza de clasificación (\emph{head}) es la capa final, de la forma de la Ecuación~\ref{eq:marco_capa}, que
-convierte ese vector en los logits. La cabeza original se reemplaza por una nueva, con una salida por cada clase
-de la tarea de destino, y a partir de ahí hay dos opciones. La primera, la \textbf{extracción de
+\emph{backbone}, formado por casi todas las capas, convierte la imagen en un vector de características. La
+capa de clasificación (\emph{head}) es la última capa, de la forma de la Ecuación~\ref{eq:marco_capa}, que
+convierte ese vector en los \emph{logits}. La capa de clasificación original se reemplaza por una nueva, con una
+salida por cada clase de la tarea de destino. A partir de ahí hay dos opciones. La primera, la \textbf{extracción de
 características} (\emph{feature extraction}), congela el \emph{backbone}, es decir, mantiene fijos sus
-parámetros, y entrena solo la cabeza. Cuando la cabeza es lineal, esta adaptación se conoce como \emph{linear
-probe}, y sirve también para medir cuánto de la tarea nueva ya resuelven las características preentrenadas.
+parámetros, para entrenar solo la capa de clasificación. Cuando esa capa es lineal, esta adaptación se conoce como
+\emph{linear probe} y sirve también para medir cuánto de la tarea nueva ya resuelven las características preentrenadas.
 
 La segunda opción, el \textbf{ajuste fino} (\emph{fine-tuning}), actualiza además el \emph{backbone}, completo o
 solo sus últimas capas. Entrenar más parámetros da más libertad para adaptarse a la tarea nueva, pero con pocos
 datos aumenta el riesgo de sobreajuste y de olvido catastrófico (\emph{catastrophic forgetting}), es decir, que
 el modelo pierda parte de lo que aprendió en el preentrenamiento. Cuando el modelo tiene miles de millones de
 parámetros, como los modelos de lenguaje, incluso el ajuste fino requiere más memoria de la que ofrece una GPU
-de consumo, y se recurre a métodos que entrenan solo una pequeña cantidad de parámetros adicionales
+de consumo. En ese caso se recurre a métodos que entrenan solo una pequeña cantidad de parámetros adicionales
 (Sección~\ref{sec:marco_llm_lora}).
 
-Entre la extracción de características y el ajuste fino completo hay estrategias que buscan reducir modificaciones bruscas de las representaciones preentrenadas. La primera es el ajuste en dos etapas: primero se entrena solo la cabeza, con el
-\emph{backbone} congelado, y después la red completa. Si el ajuste fino empieza con una cabeza inicializada al
-azar, los gradientes que llegan al \emph{backbone} mientras la cabeza todavía aprende deforman las
-características preentrenadas. Con la cabeza ya entrenada, en cambio, la secuencia rinde más que cada una de sus
+Entre la extracción de características y el ajuste fino completo hay estrategias que buscan reducir modificaciones bruscas de las representaciones preentrenadas. La primera es el ajuste en dos etapas: primero se entrena solo la capa de clasificación con el
+\emph{backbone} congelado y después se entrena la red completa. Si el ajuste fino empieza con una capa de clasificación
+inicializada al azar, los gradientes que llegan al \emph{backbone} mientras esa capa todavía aprende deforman las
+características preentrenadas. Con la capa de clasificación ya entrenada, en cambio, la secuencia rinde más que cada una de sus
 dos partes por separado, sobre todo ante datos de una distribución distinta de la del
 entrenamiento~\cite{kumar2022finetuning}. La segunda estrategia asigna a cada capa su propia tasa de aprendizaje,
 decreciente hacia la entrada, porque las capas capturan información de distinto grado de
-generalidad~\cite{howard2018universal}. Con $L$ capas numeradas desde la entrada y un factor $\xi < 1$, la capa
-$l$ se entrena con la tasa
+generalidad~\cite{howard2018universal}. Con $L$ capas numeradas desde la entrada y un factor $\xi < 1$, la tasa
+$\eta_l$ de la capa $l$ resulta de multiplicar la tasa base $\eta$ por $\xi$ tantas veces como capas la separan
+de la última, según la Ecuación~\ref{eq:marco_llrd}.
 \begin{equation}
-    \eta_l = \eta \, \xi^{\,L-l}, \qquad l = 1, \dots, L,
+    \eta_l = \eta \, \xi^{\,L-l}, \qquad l = 1, \dots, L.
     \label{eq:marco_llrd}
 \end{equation}
-de modo que la cabeza recibe la tasa completa y las primeras capas, que guardan los rasgos más generales,
+Así, la capa de clasificación recibe la tasa completa y las primeras capas, que guardan los rasgos más generales,
 cambian menos. Esta técnica se conoce como decaimiento de la tasa de aprendizaje por capa (\emph{layer-wise
 learning rate decay}).
 
 La red descrita hasta aquí trata su entrada como un vector y no aprovecha que, en una imagen, los píxeles
-vecinos están relacionados entre sí. Las arquitecturas para imágenes incorporan esa estructura, y la primera en
+vecinos están relacionados entre sí. Las arquitecturas para imágenes incorporan esa estructura. La primera en
 hacerlo fue la red convolucional.
 
