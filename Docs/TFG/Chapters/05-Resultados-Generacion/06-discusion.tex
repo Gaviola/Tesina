@@ -11,18 +11,18 @@
 Con respecto a la segunda pregunta de investigación (Sección~\ref{sec:intro_objetivos}), un \gls{vlm} generativo
 ajustado no afirma por sí solo, de manera confiable, la clase de la imagen: sin un diagnóstico, enumera clases, evita comprometerse o, en el
 caso del generador especializado, repite un texto ajeno a las siete clases. Con la cascada, en cambio, el reporte
-afirma el diagnóstico del clasificador, y con Mini-VLM y SkinVL su consistencia diagnóstica coincide con la exactitud
+afirma el diagnóstico del clasificador. Con Mini-VLM y SkinVL, su consistencia diagnóstica coincide con la exactitud
 de Swin-Tiny, en total y en cada clase, mientras que LLaVA-Med queda por debajo. Con el ruteo, la consistencia de
 Mini-VLM sobre el conjunto de prueba completo pasa de 0.849 a 0.870, una ganancia que puede atribuirse a presentar dos candidatos en los
-casos dudosos. En cuanto a la descripción, la imagen cambia lo que el reporte describe de cada lesión, y el melanoma afirmado como nevo de la Sección~\ref{sec:res_gen_pipeline}
+casos dudosos. En cuanto a la descripción, la imagen cambia lo que el reporte describe de cada lesión. A su vez, el melanoma afirmado como nevo de la Sección~\ref{sec:res_gen_pipeline}
 muestra que la descripción también se adapta al diagnóstico recibido.
 
 Como cada sección agregó un componente del \emph{pipeline} por vez, los resultados permiten además separar lo que
-aporta cada uno al reporte final. La Tabla~\ref{tab:res_gen_aportes} lo resume. Los experimentos muestran que el clasificador determina principalmente la impresión diagnóstica, que el generador produce el contenido textual influido por la imagen y por el diagnóstico recibido, y que la concordancia con el \gls{knn} permite identificar grupos de casos con diferentes tasas de acierto.
+aporta cada uno al reporte final. La Tabla~\ref{tab:res_gen_aportes} lo resume. Los experimentos muestran que el clasificador determina principalmente la impresión diagnóstica, que el generador produce el contenido textual influido por la imagen y por el diagnóstico recibido y que la concordancia con el \gls{knn} permite identificar grupos de casos con diferentes tasas de acierto.
 
 \begin{table}[!tbp]
     \centering
-    \caption{Aporte de cada componente del pipeline al reporte, según los resultados del capítulo.}
+    \caption{Aporte de cada componente del \emph{pipeline} al reporte, según los resultados del capítulo.}
     \label{tab:res_gen_aportes}
     \small
     \setlength{\tabcolsep}{4pt}
