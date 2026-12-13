@@ -8,7 +8,7 @@
 
 Este apéndice reúne los textos que reciben los modelos, en inglés y tal como aparecen en el código. Los campos
 entre llaves se completan en cada imagen: \texttt{\{dx\}} con el nombre completo de la clase, como
-«melanoma», \texttt{\{candidates\}} con los dos candidatos separados por punto y coma, y
+«melanoma»; \texttt{\{candidates\}} con los dos candidatos separados por punto y coma; y
 \texttt{\{rag\_context\}} con la frase de los casos recuperados.
 
 \section{Clasificación con modelos visión--lenguaje generativos}
@@ -21,7 +21,7 @@ BCC, AKIEC, BKL, DF, VASC. Respond with only the category label.
 \end{minted}
 
 En cambio, la estrategia de verosimilitud promedia cuatro \emph{prompts} (Ecuación~\ref{eq:met_likelihood}). Los
-dos primeros son abiertos, porque no nombran las clases, y los dos últimos las enumeran y terminan justo donde
+dos primeros son abiertos, porque no nombran las clases, mientras que los dos últimos las enumeran y terminan justo donde
 debería ir el nombre de la clase:
 \begin{minted}[linenos=false]{text}
 O1:
@@ -37,7 +37,7 @@ C2:
     carcinoma, actinic keratosis, benign keratosis, dermatofibroma, vascular
     lesion. Answer:
 \end{minted}
-Cada clase se puntúa con tres sinónimos, y su puntaje es el máximo (Tabla~\ref{tab:ap_sinonimos}).
+Cada clase se puntúa con tres sinónimos y su puntaje es el máximo (Tabla~\ref{tab:ap_sinonimos}).
 
 \begin{table}[H]
     \centering
@@ -65,7 +65,7 @@ Cada clase se puntúa con tres sinónimos, y su puntaje es el máximo (Tabla~\re
     \end{tabularx}
 \end{table}
 
-Por último, el razonamiento paso a paso fija un formato de tres campos, y la clase se lee de la línea final:
+Por último, el razonamiento paso a paso fija un formato de tres campos y la clase se lee de la línea final:
 \begin{minted}[linenos=false]{text}
 You are a dermatology expert analyzing a dermoscopic image. Think step by step
 and use the following format exactly:
@@ -163,7 +163,7 @@ grounded_rag:
 \section{Términos de las métricas de Nivel 2}
 
 La consistencia diagnóstica reconoce cada clase con los términos de la Tabla~\ref{tab:ap_terminos_dx}
-(Sección~\ref{sec:met_eval_generacion}). Todos los términos se buscan sin distinguir mayúsculas, y las abreviaturas y «mole» exigen palabra completa.
+(Sección~\ref{sec:met_eval_generacion}). Todos los términos se buscan sin distinguir mayúsculas. Las abreviaturas y «mole», además, exigen palabra completa.
 
 \begin{table}[H]
     \centering
@@ -191,7 +191,7 @@ La consistencia diagnóstica reconoce cada clase con los términos de la Tabla~\
     \end{tabularx}
 \end{table}
 
-La cobertura de entidades clínicas, en cambio, usa las tres categorías de la Tabla~\ref{tab:ap_entidades}, y cada
+La cobertura de entidades clínicas, en cambio, usa las tres categorías de la Tabla~\ref{tab:ap_entidades}. Cada
 término se busca como palabra completa (Ecuación~\ref{eq:marco_cobertura_ent}).
 
 \begin{table}[H]

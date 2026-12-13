@@ -26,10 +26,11 @@ solo ambas condiciones. Los clasificadores supervisados no generan texto. Aunque
 
 \subsection{Generadores}
 
-Como generadores se usan Mini-VLM y LLaVA-Med, los mismos modelos que se evalúan como clasificadores
-(Sección~\ref{sec:met_vlm_generativos}), de modo que la clasificación y la generación se comparan sobre los mismos
-modelos. El ajuste es lo que cambia su salida de una etiqueta a un texto. Sin embargo, ninguno de los dos está
-especializado en dermatología, y por eso se agrega un tercer generador que sí lo está.
+Como generadores se usan Mini-VLM y LLaVA-Med. Se parte de los mismos modelos base, con los mismos pesos
+preentrenados, que se evalúan como clasificadores (Sección~\ref{sec:met_vlm_generativos}), pero como generadores se
+ajustan con \emph{SkinCaRe} para la tarea de redactar. De este modo, la comparación entre ambos usos muestra qué cambia
+con el ajuste. Sin embargo, ninguno de los dos está especializado en dermatología. Por eso se agrega un tercer
+generador que sí lo está.
 
 La incorporación de SkinVL permite comparar las respuestas de los generadores ajustados en este trabajo con las de un modelo previamente especializado en dermatología, sin asumir que las diferencias observadas se deban únicamente a esa especialización. Se usa SkinVL, que \textcite{zeng2025mmskin} presentan junto con \emph{MM-Skin}. SkinVL parte de LLaVA-Med v1.5 con
 Mistral-7B y ajusta con \gls{lora} (rango 128) el modelo de lenguaje y la proyección visual, con el codificador visual
@@ -41,14 +42,14 @@ de la versión de LLaVA-Med que sí lo incluye, sin ningún ajuste adicional.
 
 Mini-VLM y LLaVA-Med se ajustan con los pares imagen--texto de \emph{SkinCaRe} (Sección~\ref{sec:met_datasets}), cuyos
 dos subconjuntos enseñan cosas distintas. Las descripciones de \emph{SkinCAP} son sobre todo observacionales (sitio,
-morfología, color y distribución), y la mayoría cierra con una sugerencia breve de diagnóstico o de biopsia, como «A
+morfología, color y distribución). La mayoría cierra con una sugerencia breve de diagnóstico o de biopsia, como «A
 skin biopsy is recommended to confirm the diagnosis». En cambio, los textos de \emph{SkinCoT}, de 23 grupos de
 enfermedades y no de las siete de \emph{HAM10000}, razonan sobre la imagen hasta una impresión diagnóstica
-explícita~\cite{shen2025skincare}. Por eso el ajuste se hace en dos etapas, una con cada subconjunto, y en ambas la
+explícita~\cite{shen2025skincare}. Por eso el ajuste se hace en dos etapas, una con cada subconjunto. En ambas, la
 instrucción es la misma: «Describe this skin lesion.».
 
 La primera etapa usa \emph{SkinCAP} para alinear la imagen con el texto. Para ello, se entrena solo el proyector
-visual, y el codificador visual y el modelo de lenguaje quedan congelados. La segunda etapa usa \emph{SkinCoT} para
+visual, mientras que el codificador visual y el modelo de lenguaje quedan congelados. La segunda etapa usa \emph{SkinCoT} para
 que el modelo aprenda a redactar hasta el diagnóstico. Debido a la restricción de cómputo, en lugar de ajustar todos
 los parámetros se aplica \gls{lora} (Sección~\ref{sec:marco_llm_lora}) sobre las proyecciones de consulta y de valor
 de la atención, los módulos \texttt{q\_proj} y \texttt{v\_proj}, con el proyector congelado. Es decir, a diferencia de
@@ -56,10 +57,10 @@ la receta de LLaVA (Sección~\ref{sec:marco_vlm_generativos}), el proyector no s
 visual sí se adapta.
 
 Los dos generadores, sin embargo, no reciben el adaptador en los mismos componentes. En LLaVA-Med, los módulos
-\texttt{q\_proj} y \texttt{v\_proj} están en el codificador visual y en el modelo de lenguaje, y se entrenan
-33\,554\,432 parámetros. En cambio, el modelo de lenguaje de Mini-VLM reúne las tres proyecciones de la atención en un
+\texttt{q\_proj} y \texttt{v\_proj} están en el codificador visual y en el modelo de lenguaje, por lo que se
+entrenan 33\,554\,432 parámetros. En cambio, el modelo de lenguaje de Mini-VLM reúne las tres proyecciones de la atención en un
 único módulo, \texttt{qkv\_proj}, de modo que el adaptador queda solo en el codificador visual, con 6\,291\,456
-parámetros, y el modelo de lenguaje no se ajusta. En Mini-VLM, la segunda etapa modifica los componentes visuales, mientras que los parámetros del modelo de lenguaje permanecen congelados. Por lo tanto, el ajuste influye directamente sobre la representación visual, aunque sus efectos también pueden reflejarse en el texto generado. En ambos casos se entrena menos del 1\,\% de los
+parámetros, sin que se ajuste el modelo de lenguaje. En Mini-VLM, la segunda etapa modifica los componentes visuales, mientras que los parámetros del modelo de lenguaje permanecen congelados. Por lo tanto, el ajuste influye directamente sobre la representación visual, aunque sus efectos también pueden reflejarse en el texto generado. En ambos casos se entrena menos del 1\,\% de los
 parámetros del modelo. La Figura~\ref{fig:met_ajuste} resume qué se entrena en cada etapa.
 
 \input{Figures/Capitulos/03-Materiales-Metodos/ajuste}
@@ -71,7 +72,7 @@ se conserva. La Tabla~\ref{tab:met_lora} reúne la configuración de ambas etapa
 
 Como Mini-VLM aprende a redactar sin que se ajuste su modelo de lenguaje, se agrega una variante de control para
 saber si esa diferencia con LLaVA-Med cambia lo que escribe el generador. En la variante, el adaptador se coloca
-también en \texttt{qkv\_proj}, con 31\,457\,280 parámetros entrenables, y el resto de la segunda etapa no cambia,
+también en \texttt{qkv\_proj}, con 31\,457\,280 parámetros entrenables. El resto de la segunda etapa no cambia,
 salvo la división del lote por memoria. Con ella se regeneran los reportes de la cascada y de la partición de prueba
 de \emph{SkinCoT}, que se comparan con los de la configuración principal sobre las mismas imágenes.
 
@@ -80,19 +81,19 @@ de \emph{SkinCoT}, que se comparan con los de la configuración principal sobre 
 Una vez ajustado, el generador puede conservar el formato de \emph{SkinCoT}, en el que casi todos los textos
 intercalan bloques de razonamiento \texttt{\textless think\textgreater} entre las oraciones del reporte
 (Sección~\ref{sec:met_datasets}). Los generadores cuyo modelo de lenguaje se ajusta, LLaVA-Med y la variante de
-control de Mini-VLM, aprenden a escribir con ese formato, y en la generación también abren bloques de razonamiento,
+control de Mini-VLM, aprenden a escribir con ese formato. En la generación, también abren bloques de razonamiento,
 de modo que su salida contiene a la vez el razonamiento y el reporte. Por eso la evaluación separa ambas partes y mide
 solo el reporte en todos los generadores (Sección~\ref{sec:met_eval_generacion}).
 
-Sin diagnóstico, la generación usa la misma instrucción del entrenamiento, y las variantes del \emph{pipeline} la
-reemplazan por sus propias plantillas (Sección~\ref{sec:met_pipeline}). En todos los casos se utiliza decodificación voraz (Sección~\ref{sec:marco_llm_grandes}) para eliminar la aleatoriedad asociada al muestreo de tokens y favorecer la reproducibilidad de las salidas bajo una misma configuración de inferencia. Cada imagen se procesa por separado, con
-un máximo de 384 tokens nuevos. Ese límite alcanza para que casi todos los reportes con diagnóstico inyectado terminen,
+Sin diagnóstico, la generación usa la misma instrucción del entrenamiento, mientras que las variantes del \emph{pipeline} la
+reemplazan por sus propias plantillas (Sección~\ref{sec:met_pipeline}). En todos los casos se utiliza decodificación voraz (Sección~\ref{sec:marco_llm_grandes}) para eliminar la aleatoriedad asociada al muestreo de \emph{tokens} y favorecer la reproducibilidad de las salidas bajo una misma configuración de inferencia. Cada imagen se procesa por separado, con
+un máximo de 384 \emph{tokens} nuevos. Ese límite alcanza para que casi todos los reportes con diagnóstico inyectado terminen,
 pero corta la mayoría de los que LLaVA-Med escribe sin diagnóstico. Además, si el corte llega mientras el generador
-todavía razona, el reporte queda vacío, y la Sección~\ref{sec:met_eval_generacion} fija cómo se cuentan esos casos.
+todavía razona, el reporte queda vacío. La Sección~\ref{sec:met_eval_generacion} fija cómo se cuentan esos casos.
 
-La decodificación voraz tiende a repetir frases, y la forma habitual de evitarlo es una penalización de repetición, que
-reduce la probabilidad de los tokens ya presentes en la entrada. Sin embargo, la implementación disponible no es
-compatible con Mini-VLM: la penalización busca en el vocabulario cada token de la entrada, y los que representan la
+La decodificación voraz tiende a repetir frases. La forma habitual de evitarlo es una penalización de repetición, que
+reduce la probabilidad de los \emph{tokens} ya presentes en la entrada. Sin embargo, la implementación disponible no es
+compatible con Mini-VLM: la penalización busca en el vocabulario cada \emph{token} de la entrada, pero los que representan la
 imagen en Mini-VLM tienen identificadores fuera de él, de modo que la generación se interrumpe con un error. Por eso
 no se usa en ninguno de los tres generadores, que así comparten la misma decodificación
 (Tabla~\ref{tab:met_decodificacion}).
@@ -131,7 +132,7 @@ no se usa en ninguno de los tres generadores, que así comparten la misma decodi
         \filasep
         Escala ($\alpha$) & 64 \\
         \filasep
-        Dropout de LoRA & 0.0 \\
+        \emph{Dropout} de LoRA & 0.0 \\
         \filasep
         Módulos & \texttt{q\_proj}, \texttt{v\_proj} (en Mini-VLM, solo en el codificador visual); en la variante
             de control de Mini-VLM, además \texttt{qkv\_proj} \\
@@ -174,7 +175,7 @@ no se usa en ninguno de los tres generadores, que así comparten la misma decodi
         \midrule
         Estrategia & Voraz (\texttt{do\_sample=False}) \\
         \filasep
-        Máximo de tokens nuevos & 384 \\
+        Máximo de \emph{tokens} nuevos & 384 \\
         \filasep
         Llamadas & Una imagen por llamada \\
         \filasep
@@ -191,7 +192,7 @@ no se usa en ninguno de los tres generadores, que así comparten la misma decodi
 
 Con esta configuración, cada generador redacta un reporte a partir de la imagen, pero el diagnóstico que afirma
 depende solo de lo que el propio generador reconoce en ella. Los generadores no se ajustaron con las siete categorías
-de \emph{HAM10000}, y un \gls{vlm} generativo puede eludir el diagnóstico con reservas o afirmar uno que la imagen no
+de \emph{HAM10000}. Por otra parte, un \gls{vlm} generativo puede eludir el diagnóstico con reservas o afirmar uno que la imagen no
 sustenta (Sección~\ref{sec:marco_rep_fallas}). Además, el generador no indica cuándo la lesión es lo bastante clara
 para afirmar un diagnóstico. Para abordar estas limitaciones, la sección siguiente integra el generador con un
 clasificador y con la recuperación de casos parecidos.

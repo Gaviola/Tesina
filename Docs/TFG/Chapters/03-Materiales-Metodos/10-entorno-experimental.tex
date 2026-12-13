@@ -24,14 +24,14 @@ mismo formato bf16 con que se evalúan. El tiempo por reporte de los
 generadores, en cambio, se tomó de las ejecuciones de la generación en la A30. Como las dos mediciones se hicieron en
 GPU distintas, la comparación entre clasificadores y generadores es solo de orden de magnitud.
 
-El código está escrito en Python 3.10. Los clasificadores supervisados usan PyTorch 2.1.2 y torchvision 0.16.2, y los
-\glspl{vlm} generativos, PyTorch 2.5.1 y torchvision 0.20.1, junto con las bibliotecas \texttt{transformers} 4.43.4 y
-\texttt{peft} 0.18.1 de Hugging Face para el ajuste con LoRA. DermLIP se ejecuta con \texttt{open\_clip} 3.3.0, y
-scikit-learn 1.7.2 se usa para las cabezas clásicas, la partición y las métricas. El código y el documento se
-versionaron con git 2.45, y se editaron en Visual Studio Code. El documento se escribió en \LaTeX{} y se compiló con
+El código está escrito en Python 3.10. Los clasificadores supervisados usan PyTorch 2.1.2 y torchvision 0.16.2, mientras
+que los \glspl{vlm} generativos usan PyTorch 2.5.1 y torchvision 0.20.1, junto con las bibliotecas \texttt{transformers} 4.43.4 y
+\texttt{peft} 0.18.1 de Hugging Face para el ajuste con LoRA. DermLIP se ejecuta con \texttt{open\_clip} 3.3.0.
+Para las capas de clasificación clásicas, la partición y las métricas se usa scikit-learn 1.7.2. El código y el
+documento se versionaron con git 2.45 y se editaron en Visual Studio Code. El documento se escribió en \LaTeX{} y se compiló con
 XeLaTeX (MiK\TeX{} 25.4), Biber 2.21 y latexmk 4.87. El Apéndice~\ref{ap:reproducibilidad} reúne lo necesario para
 repetir cada experimento, incluidas las semillas de cada ejecución.
 
 Durante el trabajo se utilizaron herramientas de inteligencia artificial generativa como asistencia: Claude (Anthropic)
-para el desarrollo del código, la búsqueda bibliográfica y estructuración del texto, y Gemini (Google) para el
-parafraseo y la formulación de frases.
+para el desarrollo del código, la búsqueda bibliográfica y estructuración del texto, mientras que Gemini (Google) se
+usó para el parafraseo y la formulación de frases.
