@@ -35,16 +35,16 @@ entre observadores según su nivel de formación~\cite{tschandl2019comparison}. 
 la valoración depende en buena medida de la formación de quien la realiza.
 
 La evaluación de una lesión cutánea también requiere documentar los hallazgos observados y la impresión diagnóstica.
-Redactar ese registro es una tarea distinta de la interpretación de la lesión, y también consume tiempo: en atención
-primaria, los médicos dedican 5.9 horas de una jornada de 11.4 a la historia clínica electrónica, y casi la
+Redactar ese registro es una tarea distinta de la interpretación de la lesión que también consume tiempo: en atención
+primaria, los médicos dedican 5.9 horas de una jornada de 11.4 a la historia clínica electrónica y casi la
 mitad de ese tiempo a tareas administrativas y de registro~\cite{arndt2017tethered}. Así, la atención enfrenta dos demandas: interpretar la lesión y redactar su reporte.
 
 Para asistir en esas dos tareas, se han ido diseñando e implementando diversas herramientas computacionales de
 apoyo al diagnóstico. Los primeros métodos analizaban la imagen de la lesión para asignarle una categoría
-diagnóstica~\cite{codella2019skin,tschandl2019comparison}, y los más recientes pueden, además, producir un texto
+diagnóstica~\cite{codella2019skin,tschandl2019comparison}, mientras que los más recientes pueden, además, producir un texto
 sobre ella~\cite{zhou2023skingpt4}. Con el aprendizaje profundo, las
 \glspl{cnn} y, más tarde, los \glspl{vit} aprendieron a clasificar imágenes de lesiones a partir de ejemplos
-etiquetados, y en 2017 un estudio mostró que una \gls{cnn} podía alcanzar un desempeño comparable al de
+etiquetados. En 2017, un estudio mostró que una \gls{cnn} podía alcanzar un desempeño comparable al de
 dermatólogos en determinadas tareas de clasificación de lesiones cutáneas y bajo las condiciones experimentales evaluadas~\cite{esteva2017dermatologistlevel}. Con la difusión de los modelos de lenguaje surgieron después
 los \glspl{vlm}, que procesan imagen y texto a la vez y pueden tanto asignar una categoría a una imagen como
 redactar un texto sobre ella~\cite{radford2021learning,liu2023visual}, con adaptaciones recientes al dominio
@@ -53,7 +53,7 @@ abordarse con un mismo tipo de modelo.
 
 Sin embargo, estos métodos presentan dificultades que todavía limitan su uso clínico. En la clasificación, los
 desempeños que informan las revisiones y los estudios recientes se obtienen sobre conjuntos públicos de imágenes
-y no en el uso clínico~\cite{magalhaes2024systematic,kreouzi2024learning}, y queda abierto si se sostienen en
+y no en el uso clínico~\cite{magalhaes2024systematic,kreouzi2024learning}. Además, queda abierto si se sostienen en
 atención primaria~\cite{jones2022intelligence} o en otras poblaciones. En particular, el desempeño cae en los
 tonos de piel que están poco representados en los datos de entrenamiento~\cite{daneshjou2022disparities,groh2021neural}.
 La falta de datos representativos alcanza también a la población argentina, que, con las diferencias regionales
@@ -66,7 +66,7 @@ reporte debe reflejar el diagnóstico, las dos tareas están conectadas. Cuando 
 
 Estas dificultades plantean dos interrogantes que motivan el presente trabajo. El primero consiste en determinar si un
 \gls{vlm}, capaz tanto de clasificar imágenes como de generar descripciones textuales, puede alcanzar un desempeño
-comparable al de los clasificadores entrenados solo con imágenes en la clasificación de lesiones de piel, y en
+comparable al de los clasificadores entrenados solo con imágenes en la clasificación de lesiones de piel, en
 particular en la detección de melanoma. El segundo interrogante consiste en determinar si los reportes generados contienen el diagnóstico correcto y en qué medida sus descripciones reflejan la información visual de las lesiones, considerando las posibilidades y limitaciones de las métricas automáticas utilizadas. Para abordarlos, el trabajo estudia en conjunto la clasificación y la generación de reportes, con
 recursos computacionales convencionales (\emph{commodity hardware}): cada modelo se entrena y se ejecuta en una
 sola GPU, sin requerir infraestructura de cómputo de alto rendimiento, como los nodos con varias GPU de un
