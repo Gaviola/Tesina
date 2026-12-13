@@ -21,8 +21,8 @@ la detección de melanoma y una variante del entrenamiento, las funciones de pé
 \label{sec:res_sup_arquitecturas}
 
 La Tabla~\ref{tab:res_supervisados} presenta los resultados de los cuatro modelos y de su ensamble, como media y desvío
-de las ejecuciones. Para cada uno se informan el F1 macro en validación, que es la métrica de selección, y la exactitud,
-el F1 ponderado, el F1 macro y la sensibilidad macro en el conjunto de prueba.
+de las ejecuciones. Para cada uno se informa el F1 macro en validación, que es la métrica de selección. En el conjunto
+de prueba se informan la exactitud, el F1 ponderado, el F1 macro y la sensibilidad macro.
 
 \begin{table}[H]
     \centering
@@ -52,13 +52,13 @@ el F1 ponderado, el F1 macro y la sensibilidad macro en el conjunto de prueba.
 En la tabla se observa que, en validación, Swin-Tiny obtiene el mayor F1 macro medio de los cuatro modelos, con 0.756 frente a 0.738 de ConvNeXt-Tiny, 0.734 de ViT-B/16 y 0.714 de DenseNet121. La ventaja de Swin-Tiny sobre ConvNeXt-Tiny, de 0.018, es menor que su desvío entre ejecuciones. En el conjunto de prueba, Swin-Tiny, ConvNeXt-Tiny y ViT-B/16 obtienen valores muy cercanos en todas las métricas, con
 sensibilidades macro de entre 0.685 y 0.690. DenseNet121 obtiene los valores más bajos, sobre todo en las dos métricas
 macro. En los cuatro modelos, además, la exactitud supera a la sensibilidad macro en más de 0.15. Esta diferencia
-indica que el acierto global se apoya en \gls{nv}, que reúne dos tercios del conjunto de prueba, y que las demás clases se
+indica que el acierto global se apoya en \gls{nv}, que reúne dos tercios del conjunto de prueba, mientras que las demás clases se
 reconocen peor. La referencia de la Sección~\ref{sec:met_referencias} muestra el mismo efecto en su forma extrema: el
 clasificador que responde siempre \gls{nv} alcanza una exactitud de 0.669 con una sensibilidad macro de 1/7.
 
 Para saber si estas diferencias exceden la variación de la muestra, la Tabla~\ref{tab:res_pruebas_supervisados}
-presenta las dos comparaciones estadísticas de la Sección~\ref{sec:met_estadistica} para los seis pares de modelos: la
-diferencia de F1 macro y de sensibilidad macro de cada par, con su intervalo de confianza (\emph{bootstrap} pareado), y
+presenta las dos comparaciones estadísticas de la Sección~\ref{sec:met_estadistica} para los seis pares de modelos. La primera es la
+diferencia de F1 macro y de sensibilidad macro de cada par, con su intervalo de confianza (\emph{bootstrap} pareado); la segunda,
 el valor $p$ de McNemar, con el umbral que le corresponde en la corrección de Holm.
 
 \begin{table}[H]
@@ -91,7 +91,7 @@ modelo, no encuentra diferencias respaldadas en ningún par después de la corre
 contradicen, porque responden preguntas distintas. Una posible explicación de esta diferencia es que los errores de DenseNet121 se distribuyan de manera menos favorable entre las clases minoritarias. Esto afectaría las métricas macro en mayor medida que el recuento global de aciertos, dado el desbalance del conjunto de datos (Figura~\ref{fig:res_recall_semillas}).
 
 La última fila de la Tabla~\ref{tab:res_supervisados} corresponde al ensamble de Swin-Tiny y ConvNeXt-Tiny por voto
-suave (\emph{soft voting}; Sección~\ref{sec:met_supervisados_ensamble}). Su media supera a la de Swin-Tiny en 0.025 de F1 macro y en 0.016 de sensibilidad macro, y su desvío queda entre los de Swin-Tiny y ConvNeXt-Tiny. Como la mejora media no se comparó estadísticamente, el resto del capítulo
+suave (\emph{soft voting}; Sección~\ref{sec:met_supervisados_ensamble}). Su media supera a la de Swin-Tiny en 0.025 de F1 macro y en 0.016 de sensibilidad macro. Su desvío queda entre los de Swin-Tiny y ConvNeXt-Tiny. Como la mejora media no se comparó estadísticamente, el resto del capítulo
 toma como referencia a Swin-Tiny, el de mayor F1 macro medio en validación, que es el criterio de selección de la Sección~\ref{sec:met_seleccion}.
 
 \subsection{Errores por clase de Swin-Tiny}
@@ -99,7 +99,7 @@ toma como referencia a Swin-Tiny, el de mayor F1 macro medio en validación, que
 
 Las métricas macro resumen las siete clases en un solo valor. La Figura~\ref{fig:res_confusion_swin} presenta la matriz de confusión de Swin-Tiny en el conjunto de prueba, con la
 clase real en las filas y la clase predicha en las columnas. Cada celda indica qué proporción de las imágenes de la
-clase real recibe esa predicción, y por eso la diagonal coincide con la sensibilidad de cada clase.
+clase real recibe esa predicción; por eso, la diagonal coincide con la sensibilidad de cada clase.
 
 \begin{figure}[H]
     \centering
@@ -109,13 +109,13 @@ clase real recibe esa predicción, y por eso la diagonal coincide con la sensibi
 \end{figure}
 
 La diagonal muestra que \gls{nv} se reconoce casi siempre. Fuera de ella, los errores de las demás clases se
-concentran en tres columnas: \gls{nv}, \gls{mel} y \gls{bkl}. Uno de los errores de mayor relevancia clínica es la clasificación de un melanoma como nevo melanocítico. En la matriz de confusión, este error alcanza aproximadamente una quinta parte de los casos de melanoma. Además, una parte de los \gls{akiec} se clasifica como \gls{bkl}, y una parte de los \gls{bcc} y de los \gls{vasc} se clasifica como
+concentran en tres columnas: \gls{nv}, \gls{mel} y \gls{bkl}. Uno de los errores de mayor relevancia clínica es la clasificación de un melanoma como nevo melanocítico. En la matriz de confusión, este error alcanza aproximadamente una quinta parte de los casos de melanoma. Además, una parte de los \gls{akiec} se clasifica como \gls{bkl}, mientras que una parte de los \gls{bcc} y de los \gls{vasc} se clasifica como
 \gls{mel}.
 
 Para ver estas diferencias sobre imágenes concretas, la Figura~\ref{fig:res_ejemplos_supervisados} presenta una imagen de
 cada clase con la predicción de los cuatro modelos en su ejecución de referencia. En cada clase se tomó la primera imagen
 del conjunto de prueba en la que al menos un modelo acierta y otro falla. Estos ejemplos no representan el desempeño
-global, pero muestran que los modelos no fallan todos en las mismas imágenes: ninguno acierta en las siete, y DenseNet121,
+global, pero muestran que los modelos no fallan todos en las mismas imágenes: ninguno acierta en las siete y DenseNet121,
 por ejemplo, falla en cuatro.
 
 \begin{figure}[H]
@@ -136,7 +136,7 @@ sensibilidad de cada clase (eje vertical) para los cuatro modelos, con un punto 
 \end{figure}
 
 La variación es mayor en las clases con pocas imágenes. En \gls{df}, con 17 imágenes, una sola imagen mueve la
-sensibilidad en casi 0.06, y la de \gls{mel} varía en más de una décima entre las diez ejecuciones de Swin-Tiny. La
+sensibilidad en casi 0.06. La de \gls{mel}, a su vez, varía en más de una décima entre las diez ejecuciones de Swin-Tiny. La
 figura muestra, además, que Swin-Tiny supera a DenseNet121 en seis de las siete clases, pero a ConvNeXt-Tiny solo en tres y a ViT-B/16 en cuatro. Esta distribución es coherente con que las comparaciones estadísticas no separen a las tres mejores
 arquitecturas.
 
@@ -160,12 +160,12 @@ punteada del panel derecho marca la especificidad mínima exigida en validación
 \end{figure}
 
 Con el umbral de validación, Swin-Tiny pasa de detectar unos tres de cada cinco melanomas a detectar cuatro de cada
-cinco, y el desvío entre ejecuciones se reduce a menos de la mitad. A cambio, la especificidad baja de alrededor de 0.95 a
+cinco. Además, el desvío entre ejecuciones se reduce a menos de la mitad. A cambio, la especificidad baja de alrededor de 0.95 a
 alrededor de 0.86, cerca del mínimo de 0.85 que se exigió en validación, de modo que el umbral conserva su efecto al
-pasar de una partición a la otra. ConvNeXt-Tiny y el ensamble siguen el mismo patrón, y con el umbral el ensamble obtiene la mayor sensibilidad, aunque la diferencia con Swin-Tiny no se comparó estadísticamente.
+pasar de una partición a la otra. ConvNeXt-Tiny y el ensamble siguen el mismo patrón. Con el umbral, el ensamble obtiene la mayor sensibilidad, aunque la diferencia con Swin-Tiny no se comparó estadísticamente.
 
-La Figura~\ref{fig:res_roc_melanoma} muestra el mismo cambio sobre la curva ROC de Swin-Tiny, que relaciona la tasa de
-falsos positivos con la sensibilidad para todos los umbrales posibles, y marca sobre ella la decisión de cada regla.
+La Figura~\ref{fig:res_roc_melanoma} muestra el mismo cambio sobre la curva ROC de Swin-Tiny y marca sobre ella la decisión de cada
+regla. La curva relaciona la tasa de falsos positivos con la sensibilidad para todos los umbrales posibles.
 
 \begin{figure}[H]
     \centering
@@ -206,24 +206,24 @@ DenseNet121, la exactitud, el F1 macro, la sensibilidad macro y la sensibilidad 
         ConvNeXt-Tiny & EC sin pesos & \textbf{0.846} & \textbf{0.753} & 0.715 & 0.605 \\
             & EC ponderada & 0.669 & 0.570 & \textbf{0.731} & \textbf{0.659} \\
             & Pérdida focal & 0.739 & 0.588 & 0.730 & 0.509 \\
-            & Balanced softmax & 0.733 & 0.576 & 0.719 & 0.425 \\
+            & \emph{Balanced softmax} & 0.733 & 0.576 & 0.719 & 0.425 \\
         \filasep
         DenseNet121 & EC sin pesos & \textbf{0.830} & \textbf{0.664} & 0.634 & 0.485 \\
             & EC ponderada & 0.568 & 0.470 & \textbf{0.692} & 0.545 \\
             & Pérdida focal & 0.557 & 0.479 & 0.654 & \textbf{0.581} \\
-            & Balanced softmax & 0.568 & 0.479 & 0.646 & 0.515 \\
+            & \emph{Balanced softmax} & 0.568 & 0.479 & 0.646 & 0.515 \\
         \bottomrule
     \end{tabularx}
 \end{table}
 
-En los tres modelos, la entropía cruzada sin pesos obtiene la mayor exactitud y el mayor F1 macro, y las tres funciones
+En los tres modelos, la entropía cruzada sin pesos obtiene la mayor exactitud y el mayor F1 macro, mientras que las tres funciones
 pensadas para el desbalance obtienen una sensibilidad macro mayor. Es decir, con estas funciones los modelos asignan
 más imágenes a las clases minoritarias y aciertan algunas más, a cambio de falsas alarmas sobre las demás. La
 sensibilidad de \gls{mel}, en cambio, no mejora de manera consistente: sube con la entropía cruzada ponderada en los
-tres modelos, pero baja con la pérdida focal en Swin-Tiny y con balanced softmax en ConvNeXt-Tiny. Por lo tanto, en
-estos experimentos ninguna de las funciones mejora a la vez la sensibilidad macro y el F1 macro, y para melanoma el umbral de validación logra una ganancia de sensibilidad comparable. Es decir, el umbral cambia la
+tres modelos, pero baja con la pérdida focal en Swin-Tiny y con \emph{balanced softmax} en ConvNeXt-Tiny. Por lo tanto, en
+estos experimentos ninguna de las funciones mejora a la vez la sensibilidad macro y el F1 macro. Para melanoma, el umbral de validación logra una ganancia de sensibilidad comparable. Es decir, el umbral cambia la
 decisión de un modelo ya entrenado, mientras que estas funciones cambian el entrenamiento y afectan a todas las clases.
 
 Con estos resultados, Swin-Tiny queda como el clasificador de referencia del trabajo, con un punto de operación para
-melanoma fijado en validación. Todos sus resultados, sin embargo, se midieron sobre el conjunto de prueba de \emph{HAM10000}, y la
+melanoma fijado en validación. Todos sus resultados, sin embargo, se midieron sobre el conjunto de prueba de \emph{HAM10000}. La
 sección siguiente examina si se sostienen cuando cambian las condiciones.

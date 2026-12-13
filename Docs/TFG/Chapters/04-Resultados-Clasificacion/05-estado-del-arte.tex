@@ -48,7 +48,7 @@ detección de melanoma y los \glspl{vlm} sin ajuste.
 \end{table}
 
 En la clasificación de siete clases, los resultados de Swin-Tiny quedan por debajo de los dos trabajos que usan
-\emph{HAM10000}, pero ninguno de ellos divide las imágenes por lesión: uno no informa cómo las divide, y el otro amplía
+\emph{HAM10000}, pero ninguno de ellos divide las imágenes por lesión: uno no informa cómo las divide y el otro amplía
 el conjunto con imágenes externas y lo divide al azar por imagen. La magnitud observada en el análisis de fuga de información de la Sección~\ref{sec:res_fuga}, de unas 0.07, es comparable a la diferencia de sensibilidad macro informada respecto del segundo trabajo. Sin embargo, dado que los protocolos experimentales no son equivalentes, no puede establecerse cuánto de esa diferencia se debe a la partición de los datos. Por el contrario, el único trabajo que mantiene juntas las imágenes de una lesión
 informa una sensibilidad macro algo menor que la de Swin-Tiny, aunque sobre otro conjunto y con otras clases. La
 comparación no permite atribuir toda la distancia a la partición, porque los trabajos difieren también en los datos y
@@ -62,7 +62,7 @@ total a cambio de una especificidad baja, sobre lesiones que ya habían sido bio
 umbral en validación y lo informe junto con la sensibilidad.
 
 En los \glspl{vlm} generativos, los resultados coinciden con la literatura. \textcite{zeng2025mmskin} miden LLaVA-Med
-sin ajuste en \emph{HAM10000} con una exactitud del 5.5\,\%, dentro del rango que obtiene aquí, y solo la variante de
+sin ajuste en \emph{HAM10000} con una exactitud del 5.5\,\%, dentro del rango que obtiene aquí. Solo la variante de
 SkinVL ajustada también con conjuntos de diagnóstico supera el 50\,\%. Del mismo modo, \textcite{jiang2026multimodal} informan exactitudes de entre el 1.5\,\% y el 13.4\,\% con los modelos abiertos en
 consultas reales, entre ellos LLaVA-Med. Por lo tanto, la concentración de los generativos sin especialización en dermatología no es propia de este trabajo. También DermLIP sin ajuste, con las plantillas y los nombres de clase de sus autores, obtiene en
 \emph{HAM10000} una exactitud cercana a la que ellos informan, sobre otra partición de prueba. DermFM-Zero, evaluado
